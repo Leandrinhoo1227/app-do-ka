@@ -15,7 +15,7 @@
   --bg:#0B0D10; --s1:#14181E; --s2:#1B2028; --s3:#232A34; --line:#2A313C;
   --ink:#ECEFF3; --muted:#8C96A4; --dim:#5D6674;
   --accent:#F2A93B; --accent-ink:#1A1206;
-  --ok:#3DD68C; --warn:#FFD23F; --bad:#FF5A4F; --cool:#4EA8FF;
+  --ok:#1FAE4B; --warn:#FFD23F; --bad:#FF5A4F; --cool:#4EA8FF;
   --f-disp:"Rajdhani","sans-serif-condensed","Roboto Condensed",system-ui,sans-serif;
   --f-body:system-ui,-apple-system,"Roboto","Segoe UI",sans-serif;
   --f-num:"Rajdhani","sans-serif-condensed","Roboto Condensed",system-ui,sans-serif;
@@ -73,11 +73,12 @@ body.dash.menu #rail{display:flex;position:fixed;left:0;top:0;bottom:0;z-index:5
 body.dash.menu::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:45}
 .dash{position:relative;height:100%;background:radial-gradient(ellipse 80% 70% at 50% 62%,#1a1408 0%,#090a0c 62%,#050607 100%)}
 .dash::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.9;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='60'%3E%3Cpath d='M17.32 0L34.64 10V30L17.32 40L0 30V10ZM17.32 40V60' fill='none' stroke='%23ffffff' stroke-opacity='.05'/%3E%3C/svg%3E");-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 70%,#000 20%,transparent 80%);mask-image:radial-gradient(ellipse 70% 60% at 50% 70%,#000 20%,transparent 80%)}
+.wm{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%) skewX(-10deg);font-family:var(--f-disp);font-weight:700;font-size:min(80vh,60vw);line-height:1;letter-spacing:-.02em;color:rgba(255,255,255,.028);pointer-events:none;user-select:none;white-space:nowrap}
 .hud{position:absolute;top:8px;left:10px;right:10px;display:flex;gap:10px;align-items:center;z-index:6}
 .hud .grow{flex:1}
 .hbtn{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgba(27,32,40,.8);border:1px solid var(--line);color:var(--muted)}
 .hbtn svg{width:26px;height:26px}
-.hbtn.on{color:var(--ok);border-color:rgba(61,214,140,.5)}
+.hbtn.on{color:var(--ok);border-color:rgba(31,174,75,.6)}
 .clock2{font-family:var(--f-disp);font-weight:700;font-size:26px;color:var(--muted);letter-spacing:.02em}
 #alerts{position:absolute;left:50%;transform:translateX(-50%);bottom:42px;z-index:7;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(560px,80%)}
 .alert{padding:10px 26px;font-family:var(--f-disp);font-weight:700;font-size:20px;text-align:center;border:2px solid;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);width:100%;justify-content:center}
@@ -99,8 +100,11 @@ body.dash.menu::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.5
 .page h4{position:absolute;top:18px;left:0;right:0;text-align:center;margin:0;font-family:var(--f-disp);font-weight:700;font-size:22px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
 
 /* tela 1: esportivo */
-.e-gear{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);font-family:var(--f-num);font-weight:700;font-size:min(38vh,30vw);line-height:1;color:#fff;-webkit-text-stroke:3px #fff;color:transparent;text-shadow:0 0 30px rgba(255,194,26,.25)}
-.e-gear.drive{color:#fff;-webkit-text-stroke:0}
+.e-gear{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);font-family:var(--f-num);font-weight:700;font-size:min(38vh,30vw);line-height:1}
+.gear-o.glow{text-shadow:0 0 22px rgba(255,194,26,.75),0 0 55px rgba(255,140,26,.45),0 0 4px rgba(255,220,120,.6)}
+.gear-o.thin{-webkit-text-stroke:4px #fff}
+.gear-o.sm{-webkit-text-stroke:2.6px #fff}
+.gear-o{color:#07080a;-webkit-text-stroke:5px #fff;paint-order:stroke fill;text-shadow:0 0 26px rgba(255,255,255,.14),0 0 2px rgba(255,255,255,.4)}
 .e-spd{position:absolute;right:29%;bottom:25%;text-align:right}
 .e-spd .big{font-size:min(13vh,9vw)}
 .e-rpm{position:absolute;left:29%;bottom:25%}
@@ -120,7 +124,7 @@ body.dash.menu::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.5
 .ft-top{display:flex;align-items:baseline;gap:10px}
 .ft-top .big{font-size:min(13vh,9vw)}
 .ft-top .unit{font-size:24px}
-.ft-bar{position:relative;height:min(9vh,60px);background:linear-gradient(90deg,#FFE14D 0%,#FFC21A 40%,#FF7A1A 68%,#FF2A1A 82%,#C0000A 100%);clip-path:polygon(0 72%,45% 55%,70% 30%,82% 0,100% 0,100% 100%,0 100%)}
+.ft-bar{position:relative;height:min(9vh,60px);background:linear-gradient(90deg,#FFD23F 0%,#FFC21A 22%,#FF7A1A 48%,#FF2D20 72%,#C0000A 100%);clip-path:polygon(0 72%,45% 55%,70% 30%,82% 0,100% 0,100% 100%,0 100%)}
 .ft-bar i{position:absolute;top:0;right:0;bottom:0;background:#15181d;transition:width .08s linear}
 .ft-scale{display:flex;justify-content:space-between;font-family:var(--f-disp);font-weight:700;font-size:20px;color:#fff;padding:0 2px}
 .ft-scale span.red{color:var(--r)}
@@ -128,7 +132,7 @@ body.dash.menu::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.5
 .ft-side{display:flex;flex-direction:column;gap:2px}
 .ft-side b{font-family:var(--f-num);font-weight:700;font-size:clamp(22px,5vh,36px);color:#fff}
 .ft-gear,.ft-spd{text-align:center}
-.ft-gear .big{font-size:min(26vh,18vw)}
+.ft-gear .big{font-size:min(36vh,22vw)}
 .ft-spd{text-align:right}
 .ft-spd .big{font-size:min(26vh,16vw)}
 .ft-spd .unit{font-size:22px}
@@ -137,27 +141,27 @@ body.dash.menu::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.5
 .ft-cell b{display:block;font-family:var(--f-num);font-weight:700;font-size:clamp(24px,6vh,46px);color:#fff;line-height:1}
 .ft-cell.warn b{color:var(--y)} .ft-cell.bad b{color:var(--r)} .ft-cell.cool b{color:var(--cool)}
 .ft-meter{height:min(5vh,30px);background:#1f242b;border:1.5px solid #555;margin-top:4px;position:relative;overflow:hidden}
-.ft-meter i{position:absolute;left:0;top:0;bottom:0;background:#2BD14A;transition:width .1s}
+.ft-meter i{position:absolute;left:0;top:0;bottom:0;background:#1FAE4B;transition:width .1s}
 
 /* telas 3, 4 e 5: medidores grandes */
-.p-motor{padding:56px 4% 40px}
+.p-motor{padding:76px 4% 104px}
 .p-elet,.p-cons{padding:64px 4% 44px}
 .rings{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:2vw;height:100%}
 .ring{position:relative;min-width:0;min-height:0}
 .ring canvas{position:absolute;inset:0;width:100%;height:100%}
-.ring .rv{position:absolute;left:0;right:0;top:45%;transform:translateY(-50%);text-align:center;pointer-events:none}
-.ring .rv .big{font-size:min(17vh,9vw)}
+.ring .rv{position:absolute;left:0;right:0;top:42%;transform:translateY(-50%);text-align:center;pointer-events:none}
+.ring .rv .big{font-size:min(23vh,12vw)}
 .ring .rv .unit{font-size:clamp(16px,3vh,24px)}
 .ring .rl{position:absolute;left:0;right:0;top:79%;text-align:center;font-family:var(--f-disp);font-weight:700;font-size:clamp(18px,3.6vh,28px);color:#fff;letter-spacing:.04em}
-.ring .rs{position:absolute;left:0;right:0;top:63%;text-align:center;font-size:clamp(13px,2.4vh,17px);color:var(--muted)}
+.ring .rs{position:absolute;left:0;right:0;top:67%;text-align:center;font-size:clamp(13px,2.4vh,17px);color:var(--muted)}
 .col{display:flex;flex-direction:column;justify-content:center;gap:3vh;min-width:0}
 .vbar{display:flex;flex-direction:column;gap:6px}
 .vbar .tr{height:min(7vh,46px);background:#171a1f;border:1.5px solid #333a44;position:relative;overflow:hidden;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
 .vbar .tr i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#FFC21A,#FF7A1A);transition:width .1s}
 .vbar .row{display:flex;align-items:baseline;gap:8px}
 .vbar .row .lab{flex:1}
-.vbar .row b{font-family:var(--f-num);font-weight:700;font-size:clamp(26px,6vh,44px);color:#fff;line-height:1}
-.motor-grid{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:1.5vh;height:100%}
+.vbar .row b{font-family:var(--f-num);font-weight:700;font-size:clamp(32px,8.5vh,58px);color:#fff;line-height:1}
+.motor-grid{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:0;height:100%}
 .bars2{display:grid;grid-template-columns:1fr 1fr;gap:3vw;padding:0 2vw}
 .cons-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:1.6vw;height:100%}
 .cbox{background:rgba(18,20,24,.85);border:1.5px solid #2c3139;border-radius:14px;padding:1.6vh 1.6vw;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0}
@@ -166,6 +170,58 @@ body.dash.menu::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.5
 .cbox.hero .big{font-size:min(24vh,13vw);color:var(--y)}
 .cbox .unit{font-size:clamp(15px,2.6vh,20px)}
 .cbox .btn{margin-top:8px}
+
+/* shift light: bordas da tela */
+#shift{position:absolute;inset:0;pointer-events:none;z-index:8;opacity:0;transition:opacity .08s}
+#shift.pre{opacity:1;box-shadow:inset 0 0 0 6px rgba(255,140,26,.85),inset 0 0 60px rgba(255,122,26,.45)}
+#shift.go{opacity:1;box-shadow:inset 0 0 0 12px #FF2D20,inset 0 0 110px rgba(255,45,32,.75);animation:shiftBlink .14s steps(1) infinite}
+@keyframes shiftBlink{50%{opacity:.15}}
+
+/* tela 6: desempenho */
+.p-perf{padding:64px 4% 44px}
+.perf-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:1.6vw;height:100%}
+.drag{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1vh}
+.drag .state{font-family:var(--f-disp);font-weight:700;font-size:clamp(18px,3.4vh,26px);letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.drag .state.armed{color:var(--ok)} .drag .state.run{color:var(--y)} .drag .state.done{color:#fff}
+.drag .timer{font-family:var(--f-num);font-weight:700;font-size:min(24vh,13vw);line-height:.9;color:#fff;font-variant-numeric:tabular-nums}
+.drag .splits{display:flex;gap:3vw;margin-top:1vh}
+.drag .splits div{text-align:center}
+.drag .splits b{display:block;font-family:var(--f-num);font-weight:700;font-size:clamp(24px,6vh,42px);color:#fff}
+.side{display:flex;flex-direction:column;gap:1.2vw;min-height:0}
+.recs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.recs div{text-align:center}
+.recs b{display:block;font-family:var(--f-num);font-weight:700;font-size:clamp(24px,5.5vh,40px);color:#fff;line-height:1.05}
+.recs span{font-size:13px;color:var(--muted)}
+.hist{display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.hist div{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);border-top:1px solid #262b33;padding-top:4px}
+.hist div b{font-family:var(--f-num);font-size:20px;color:#fff}
+.hist div.best b{color:var(--y)}
+
+/* modo noturno */
+#night{position:fixed;inset:0;pointer-events:none;z-index:90;background:rgba(0,0,0,.42);display:none}
+body.night #night{display:block}
+/* ---------- abertura (TV antiga) ---------- */
+#intro{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;transition:opacity .3s}
+#intro.gone{opacity:0}
+#intro[hidden]{display:none}
+.crt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;overflow:hidden;
+  background:radial-gradient(ellipse 70% 60% at 50% 50%,#2a1f08 0%,#0b0c0e 70%,#050607 100%);transform-origin:50% 50%}
+.crt::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,transparent 2px 4px)}
+.crt::after{content:"";position:absolute;inset:0;background:#fff;pointer-events:none;opacity:0}
+.crt.on{animation:crtOn 1s cubic-bezier(.2,.8,.2,1) both}
+.crt.on::after{animation:crtFlashOn 1s both}
+.crt.off{animation:crtOff .65s cubic-bezier(.6,0,.8,.4) both}
+.crt.off::after{animation:crtFlashOff .65s both}
+@keyframes crtOn{0%{transform:scale(0,.004)}22%{transform:scale(1,.004)}55%{transform:scale(1,1)}100%{transform:scale(1,1)}}
+@keyframes crtFlashOn{0%,24%{opacity:1}70%,100%{opacity:0}}
+@keyframes crtOff{0%{transform:scale(1,1)}45%{transform:scale(1,.004)}80%{transform:scale(.002,.004)}100%{transform:scale(0,0)}}
+@keyframes crtFlashOff{0%{opacity:0}40%,100%{opacity:1}}
+.crt .w1{font-family:var(--f-disp);font-weight:600;font-size:clamp(20px,4.5vh,34px);color:#c9ced6;letter-spacing:.3em;text-transform:uppercase}
+.crt .w2{font-family:var(--f-disp);font-weight:700;font-size:min(20vh,13vw);line-height:.95;color:var(--y);font-style:italic;letter-spacing:.02em;text-shadow:0 0 18px rgba(255,194,26,.55),0 0 60px rgba(255,122,26,.35)}
+.crt .w3{font-family:var(--f-disp);font-weight:600;font-size:clamp(16px,3.2vh,24px);color:var(--muted);letter-spacing:.12em}
+.crt .w2,.crt .w1,.crt .w3{position:relative;animation:rise .5s .55s both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+
 /* ---------- listas ---------- */
 .stack{display:flex;flex-direction:column;gap:12px}
 .list{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
@@ -258,6 +314,14 @@ textarea{min-height:120px;resize:vertical;font-family:monospace;font-size:13px}
 </div>
 <div id="sheet"></div>
 <div id="toast" role="status"></div>
+<div id="night"></div>
+<div id="intro" hidden>
+  <div class="crt" id="crt">
+    <div class="w1">Bem-vindo ao</div>
+    <div class="w2" id="introName">FOGUETINHO</div>
+    <div class="w3">Ford Ka 1.6 Zetec Rocam</div>
+  </div>
+</div>
 
 <script>
 'use strict';
@@ -325,7 +389,8 @@ const SEED = {
 const DEF = {
   sim:true, auto:true, fuel:'gasolina', disp:1.6, ve:80, cal:100,
   tempMax:105, voltRun:13.0, voltOff:12.0, rpmShift:5500, oilInt:5000,
-  obd:null, led:null, ledMode:'manual', ledColor:'#F2A93B', ledBright:80, ledOn:true, ledAlert:true
+  obd:null, led:null, ledMode:'manual', ledColor:'#F2A93B', ledBright:80, ledOn:true, ledAlert:true,
+  intro:true, introName:'FOGUETINHO', shiftLight:true, night:'auto'
 };
 function load(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
 function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -638,6 +703,36 @@ function fuelRate() {
 }
 
 /* ---------------- ciclo ---------------- */
+/* arrancada 0-100 */
+const D = { st: 'idle', t0: 0, lastT: 0, lastV: 0, t60: null, t100: null, dist: 0, msg: '' };
+let dragHist = load('ka.drag', []);
+function dragTick(now, v) {
+  const lt = D.lastT, lv = D.lastV;
+  D.lastT = now; D.lastV = v;
+  if (D.st === 'idle' || D.st === 'done' || D.st === 'abort') {
+    if (v === 0) { D.st = 'armed'; D.t60 = D.t100 = null; D.dist = 0; }
+    return;
+  }
+  if (D.st === 'armed') {
+    if (v > 0) {
+      // largada: meio caminho entre a última leitura parada e a primeira em movimento
+      D.t0 = lt ? (lt + now) / 2 : now; D.st = 'run'; D.dist = 0; D.t60 = D.t100 = null;
+    }
+    return;
+  }
+  if (D.st === 'run') {
+    const dt = (now - lt) / 1000;
+    D.dist += (lv + v) / 2 / 3.6 * dt;
+    const cross = target => lt + (target - lv) / Math.max(0.01, v - lv) * (now - lt);
+    if (D.t60 == null && v >= 60 && lv < 60) D.t60 = (cross(60) - D.t0) / 1000;
+    if (v >= 100 && lv < 100) {
+      D.t100 = (cross(100) - D.t0) / 1000; D.st = 'done';
+      dragHist.push({ t: D.t100, t60: D.t60, dist: Math.round(D.dist), d: today() });
+      dragHist.sort((a, b) => a.t - b.t); dragHist = dragHist.slice(0, 5); save('ka.drag', dragHist);
+      if (dragHist[0] && dragHist[0].t === D.t100) toast('Novo recorde: ' + f2(D.t100) + ' s de 0 a 100!');
+    } else if (v < lv - 3 || (now - D.t0) > 40000) { D.st = 'abort'; }
+  }
+}
 function tick() {
   const now = Date.now();
   L.lph = fuelRate();
@@ -648,6 +743,12 @@ function tick() {
     if (L.lph) L.tripL += L.lph * dt;
   }
   L.ts = now;
+  if (conn === 'on' || conn === 'sim') {
+    L.maxRpm = Math.max(L.maxRpm || 0, L.rpm || 0);
+    L.maxSpd = Math.max(L.maxSpd || 0, L.speed || 0);
+    if (L.temp != null) L.maxTemp = Math.max(L.maxTemp || 0, L.temp);
+    dragTick(now, L.speed || 0);
+  }
   if (L.volt != null && L.rpm > 400) { L.vmin = Math.min(L.vmin ?? 99, L.volt); L.vmax = Math.max(L.vmax ?? 0, L.volt); }
   ledAuto();
   if (tab === 'painel') updateLive();
@@ -761,7 +862,13 @@ function renderRail() {
     + `<div class="spacer"></div><div class="clock num" id="clock"></div>`;
   updateClock();
 }
+function applyNight() {
+  const h = new Date().getHours();
+  const on = cfg.night === 'on' || (cfg.night === 'auto' && (h >= 18 || h < 6));
+  document.body.classList.toggle('night', on);
+}
 function updateClock() {
+  applyNight();
   const c = $('#clock'); if (!c) return;
   const d = new Date(); c.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 }
@@ -812,7 +919,7 @@ function fuelPrice() {
   const f = [...db.fuel].filter(x => x.tipo === cfg.fuel && num(x.litros) > 0).sort(byDateDesc)[0];
   return f ? num(f.valor) / num(f.litros) : null;
 }
-const PAGES = ['Esportivo', 'Pista', 'Motor', 'Elétrica', 'Consumo'];
+const PAGES = ['Esportivo', 'Pista', 'Motor', 'Elétrica', 'Consumo', 'Desempenho'];
 let page = Math.min(PAGES.length - 1, Math.max(0, load('ka.page', 0)));
 const RPM_MAX = 7000;
 
@@ -826,11 +933,12 @@ function vPainel() {
       ${statusPill()}${connBtn()}
     </div>
     <div id="alerts"></div>
+    <div class="wm" aria-hidden="true">KA</div>
     <div class="pages" id="pages">
 
       <div class="page p-esp">
         <canvas class="gc" id="g-esp"></canvas>
-        <div class="e-gear" id="e-gear">N</div>
+        <div class="e-gear gear-o glow" id="e-gear">N</div>
         <div class="e-rpm"><b class="big" id="e-rpm">0</b><span class="unit">rpm</span></div>
         <div class="e-spd"><b class="big" id="e-spd">0</b><span class="unit">km/h</span></div>
         <div class="e-bot">
@@ -849,7 +957,7 @@ function vPainel() {
             <div class="lab">Odômetro</div><b id="p-odo">--</b>
             <div class="lab" style="margin-top:1vh">Viagem</div><b id="p-trip">0,0</b>
           </div>
-          <div class="ft-gear"><div class="lab">Marcha</div><b class="big" id="p-gear">N</b></div>
+          <div class="ft-gear"><b class="big gear-o glow" id="p-gear">N</b></div>
           <div class="ft-spd"><div class="lab">Velocidade</div><b class="big" id="p-spd">0</b><div class="unit">km/h</div></div>
         </div>
         <div class="ft-row">
@@ -865,12 +973,12 @@ function vPainel() {
         <h4>Motor</h4>
         <div class="motor-grid">
           <div class="rings" style="--n:2">
-            <div class="ring"><canvas id="r-temp"></canvas><div class="rv"><b class="big" id="r-tempv">--</b><div class="unit">°C</div></div><div class="rs" id="r-temps">Temperatura da água</div><div class="rl">Água</div></div>
-            <div class="ring"><canvas id="r-iat"></canvas><div class="rv"><b class="big" id="r-iatv">--</b><div class="unit">°C</div></div><div class="rs">Ar admitido</div><div class="rl">Ar</div></div>
+            <div class="ring"><canvas id="r-temp"></canvas><div class="rv"><b class="big gear-o thin" id="r-tempv">--</b><div class="unit">°C</div></div><div class="rs" id="r-temps">Temperatura da água</div><div class="rl">Água</div></div>
+            <div class="ring"><canvas id="r-iat"></canvas><div class="rv"><b class="big gear-o thin" id="r-iatv">--</b><div class="unit">°C</div></div><div class="rs">Ar admitido</div><div class="rl">Ar</div></div>
           </div>
           <div class="bars2">
-            <div class="vbar"><div class="row"><span class="lab">Borboleta</span><b id="b-tpsv">--</b><span class="unit">%</span></div><div class="tr"><i id="b-tps" style="width:0"></i></div></div>
-            <div class="vbar"><div class="row"><span class="lab" id="b-mapk">Coletor</span><b id="b-mapv">--</b><span class="unit" id="b-mapu">kPa</span></div><div class="tr"><i id="b-map" style="width:0"></i></div></div>
+            <div class="vbar"><div class="row"><span class="lab">Borboleta</span><b class="gear-o sm" id="b-tpsv">--</b><span class="unit">%</span></div><div class="tr"><i id="b-tps" style="width:0"></i></div></div>
+            <div class="vbar"><div class="row"><span class="lab" id="b-mapk">Coletor</span><b class="gear-o sm" id="b-mapv">--</b><span class="unit" id="b-mapu">kPa</span></div><div class="tr"><i id="b-map" style="width:0"></i></div></div>
           </div>
         </div>
       </div>
@@ -897,7 +1005,30 @@ function vPainel() {
           <div class="cbox"><div class="lab">Custo da viagem</div><b class="big" id="k-cost">--</b><button class="btn" data-act="trip-reset">Zerar viagem</button></div>
         </div>
       </div>
+
+      <div class="page p-perf">
+        <h4>Desempenho</h4>
+        <div class="perf-grid">
+          <div class="cbox drag">
+            <div class="state" id="d-state">Pare o carro para armar</div>
+            <div class="timer" id="d-timer">0,00</div>
+            <div class="unit">segundos · 0 a 100 km/h</div>
+            <div class="splits">
+              <div><span class="lab">0 a 60</span><b id="d-60">--</b></div>
+              <div><span class="lab">Distância</span><b id="d-dist">--</b></div>
+              <div><span class="lab">Velocidade</span><b id="d-spd">0</b></div>
+            </div>
+          </div>
+          <div class="side">
+            <div class="cbox"><div class="lab">Recordes da viagem</div>
+              <div class="recs"><div><b id="r-maxrpm">--</b><span>rpm máx.</span></div><div><b id="r-maxspd">--</b><span>km/h máx.</span></div><div><b id="r-maxtemp">--</b><span>°C máx.</span></div></div>
+            </div>
+            <div class="cbox" style="flex:1;justify-content:flex-start"><div class="lab">Melhores arrancadas (0 a 100)</div><div class="hist" id="d-hist"></div></div>
+          </div>
+        </div>
+      </div>
     </div>
+    <div id="shift"></div>
     <div class="dots" id="dots">${PAGES.map((p, i) => `<i class="${i === page ? 'on' : ''}"></i>`).join('')}</div>
     <button class="nav prev" data-act="pg-prev" aria-label="Tela anterior">‹</button>
     <button class="nav next" data-act="pg-next" aria-label="Próxima tela">›</button>
@@ -938,6 +1069,13 @@ function goPage(d) {
   pg.scrollTo({ left: p * pg.clientWidth, behavior: 'smooth' });
 }
 
+function mix(a, b, t) { return a.map((v, i) => Math.round(v + (b[i] - v) * t)); }
+function rpmColor(v) {
+  const Y = [255, 194, 26], O = [255, 122, 26], R = [255, 45, 32];
+  const t = Math.max(0, Math.min(1, (v - 2000) / (cfg.rpmShift - 2000)));
+  const c = t < 0.5 ? mix(Y, O, t / 0.5) : mix(O, R, (t - 0.5) / 0.5);
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
 function drawEsporte(rpm) {
   const k = CV['g-esp']; if (!k) return;
   const { x, W, H } = k;
@@ -959,7 +1097,7 @@ function drawEsporte(rpm) {
     const v0 = i * step, v1 = (i + 1) * step;
     const lit = rpm > v0 + step * 0.3;
     const red = v0 >= cfg.rpmShift, pre = v0 >= cfg.rpmShift - 1200;
-    x.strokeStyle = lit ? (red ? '#FF3B2F' : pre ? '#FF8A1A' : '#FFC21A') : (red ? '#3b1410' : '#1b1e24');
+    x.strokeStyle = lit ? rpmColor(v0) : (red ? '#3b1410' : '#1b1e24');
     x.lineWidth = th;
     x.beginPath(); x.arc(cx, cy, R, ang(v0) + gap, ang(v1) - gap); x.stroke();
     if (lit) { x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, R + th / 2 - 2, ang(v0) + gap, ang(v1) - gap); x.stroke(); }
@@ -1008,18 +1146,33 @@ function cls(id, c, base) { const e = document.getElementById(id); if (e) e.clas
 function tempState(t) { return t == null ? '' : t >= cfg.tempMax ? 'bad' : t >= cfg.tempMax - 6 ? 'warn' : t < 70 ? 'cool' : ''; }
 function voltState(v) { if (v == null) return ''; const run = L.rpm > 400; return v > 15.2 ? 'bad' : run ? (v < cfg.voltRun ? 'warn' : '') : (v < cfg.voltOff ? 'warn' : ''); }
 
+let sweepT0 = 0;
+function sweepVal() {
+  if (!sweepT0) return null;
+  const t = (performance.now() - sweepT0) / 1500;
+  if (t >= 1) { sweepT0 = 0; return null; }
+  const e = x => 1 - Math.pow(1 - x, 3);
+  return (t < 0.5 ? e(t * 2) : e((1 - t) * 2)) * RPM_MAX;
+}
+function startSweep() {
+  if (tab !== 'painel') return;
+  sweepT0 = performance.now();
+  const loop = () => { if (!sweepT0) { updateLive(); return; } updateLive(); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
 function updateLive() {
   if (!$('#pages')) return;
   const live = conn === 'on' || conn === 'sim';
-  const rpm = live ? L.rpm : 0, g = gear();
+  const sw = sweepVal();
+  const rpm = sw != null ? sw : live ? L.rpm : 0, g = gear();
   const T = v => v == null ? '--' : String(Math.round(v));
   const V = v => v == null ? '--' : f1(v);
   txt('clock2', (() => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); })());
 
   // 1. esportivo
   if (page === 0) drawEsporte(rpm);
-  txt('e-gear', g); cls('e-gear', g !== 'N' && g !== '–' ? 'drive' : '', 'e-gear');
-  txt('e-rpm', live ? f0(rpm) : '--'); txt('e-spd', live ? f0(L.speed) : '--');
+  txt('e-gear', g);
+  txt('e-rpm', live || sw != null ? f0(rpm) : '--'); txt('e-spd', live ? f0(L.speed) : '--');
   txt('e-temp', T(L.temp)); cls('m-temp', tempState(L.temp), 'mini');
   txt('e-volt', V(L.volt)); cls('m-volt', voltState(L.volt), 'mini');
   if (L.kml != null) { txt('e-kml', f1(L.kml)); txt('e-kmlu', 'km/l'); }
@@ -1027,7 +1180,7 @@ function updateLive() {
   else txt('e-kml', '--');
 
   // 2. pista
-  txt('p-rpm', live ? String(Math.round(rpm / 10) * 10) : '--');
+  txt('p-rpm', live || sw != null ? String(Math.round(rpm / 10) * 10) : '--');
   const bar = $('#p-bar'); if (bar) bar.style.width = (100 - Math.min(100, rpm / RPM_MAX * 100)) + '%';
   txt('p-gear', g); txt('p-spd', live ? f0(L.speed) : '--');
   txt('p-odo', f0(db.car.km) + ' km'); txt('p-trip', f1(L.tripKm) + ' km');
@@ -1039,10 +1192,10 @@ function updateLive() {
 
   // 3. motor
   if (page === 2) {
-    drawRing('r-temp', L.temp, 40, 120, [[40, 70, '#4EA8FF'], [70, cfg.tempMax - 6, '#3DD68C'], [cfg.tempMax - 6, cfg.tempMax, '#FFC21A'], [cfg.tempMax, 120, '#FF3B2F']], [40, 60, 80, 100, 120]);
-    drawRing('r-iat', L.iat, 0, 80, [[0, 50, '#3DD68C'], [50, 65, '#FFC21A'], [65, 80, '#FF3B2F']], [0, 20, 40, 60, 80]);
+    drawRing('r-temp', L.temp, 40, 120, [[40, 70, '#4EA8FF'], [70, cfg.tempMax - 6, '#1FAE4B'], [cfg.tempMax - 6, cfg.tempMax, '#FFC21A'], [cfg.tempMax, 120, '#FF3B2F']], [40, 60, 80, 100, 120]);
+    drawRing('r-iat', L.iat, 0, 80, [[0, 50, '#1FAE4B'], [50, 65, '#FFC21A'], [65, 80, '#FF3B2F']], [0, 20, 40, 60, 80]);
   }
-  txt('r-tempv', T(L.temp)); txt('r-temps', L.temp == null ? 'Temperatura da água' : L.temp < 70 ? 'Ainda esquentando' : L.temp >= cfg.tempMax ? 'Acima do limite!' : 'Normal');
+  txt('r-tempv', T(L.temp)); txt('r-temps', L.temp == null ? 'Temperatura da água' : L.temp < 70 ? 'Esquentando' : L.temp >= cfg.tempMax ? 'Muito quente!' : 'Normal');
   txt('r-iatv', T(L.iat));
   const bt = $('#b-tps'); if (bt) bt.style.width = (L.tps || 0) + '%'; txt('b-tpsv', T(L.tps));
   const bm = $('#b-map');
@@ -1051,7 +1204,7 @@ function updateLive() {
   else if (L.load != null) { txt('b-mapk', 'Carga'); txt('b-mapv', T(L.load)); txt('b-mapu', '%'); if (bm) bm.style.width = L.load + '%'; }
 
   // 4. elétrica
-  if (page === 3) drawRing('r-volt', L.volt, 10, 16, [[10, cfg.voltOff, '#FF3B2F'], [cfg.voltOff, cfg.voltRun, '#FFC21A'], [cfg.voltRun, 15.2, '#3DD68C'], [15.2, 16, '#FF3B2F']], [10, 12, 14, 16]);
+  if (page === 3) drawRing('r-volt', L.volt, 10, 16, [[10, cfg.voltOff, '#FF3B2F'], [cfg.voltOff, cfg.voltRun, '#FFC21A'], [cfg.voltRun, 15.2, '#1FAE4B'], [15.2, 16, '#FF3B2F']], [10, 12, 14, 16]);
   txt('r-voltv', V(L.volt));
   const running = L.rpm > 400;
   txt('r-volts', L.volt == null ? 'Tensão do sistema' : running ? 'Motor ligado' : 'Motor desligado');
@@ -1067,6 +1220,25 @@ function updateLive() {
   txt('k-avg', L.tripL > 0.05 && L.tripKm > 0.3 ? f1(L.tripKm / L.tripL) : '--');
   txt('k-km', f1(L.tripKm)); txt('k-l', f2(L.tripL));
   const pr = fuelPrice(); txt('k-cost', pr ? brl(L.tripL * pr) : '--');
+
+  // shift light
+  const sh = $('#shift');
+  if (sh) sh.className = !cfg.shiftLight || !(live || sw != null) ? '' : rpm >= cfg.rpmShift ? 'go' : rpm >= cfg.rpmShift - 500 ? 'pre' : '';
+
+  // 6. desempenho
+  const stTxt = { idle: 'Pare o carro para armar', armed: 'Pronto: pode sair!', run: 'Valendo!', done: 'Chegou nos 100!', abort: 'Cancelado: pare para tentar de novo' }[D.st];
+  txt('d-state', stTxt); cls('d-state', D.st, 'state');
+  txt('d-timer', D.st === 'run' ? f2(Math.max(0, (Date.now() - D.t0) / 1000)) : D.t100 != null ? f2(D.t100) : '0,00');
+  txt('d-60', D.t60 != null ? f2(D.t60) + ' s' : '--');
+  txt('d-dist', D.st === 'run' || D.st === 'done' ? Math.round(D.dist) + ' m' : '--');
+  txt('d-spd', live ? f0(L.speed) : '--');
+  txt('r-maxrpm', L.maxRpm ? f0(L.maxRpm) : '--'); txt('r-maxspd', L.maxSpd ? f0(L.maxSpd) : '--'); txt('r-maxtemp', L.maxTemp ? String(Math.round(L.maxTemp)) : '--');
+  const hb = $('#d-hist');
+  if (hb) {
+    const h = dragHist.length ? dragHist.map((r, i) => `<div class="${i === 0 ? 'best' : ''}"><span>${esc(dLong(r.d))}${r.t60 ? ' · 0–60 em ' + f2(r.t60) + ' s' : ''}</span><b>${f2(r.t)} s</b></div>`).join('') + `<button class="btn" data-act="drag-clear" style="margin-top:6px;min-height:40px">Apagar histórico</button>`
+      : `<div><span>Nenhuma arrancada ainda. Use só em local fechado e seguro.</span></div>`;
+    if (hb.dataset.h !== h) { hb.innerHTML = h; hb.dataset.h = h; }
+  }
 
   // alertas
   const al = alerts();
@@ -1299,6 +1471,11 @@ function vAjustes() {
 
     <div class="list">
       <div class="setrow"><div class="mid"><div class="t">Modo simulador</div><div class="d">Dados de mentira para testar o app sem o adaptador</div></div>${tg('c_sim', cfg.sim, 'Simulador')}</div>
+      <div class="setrow"><div class="mid"><div class="t">Modo noturno</div><div class="d">Escurece a tela para não ofuscar. Automático: das 18h às 6h</div></div>
+        <div class="seg" style="padding:3px">${[['auto', 'Auto'], ['on', 'Sempre'], ['off', 'Nunca']].map(([k, l]) => `<button data-night="${k}" aria-pressed="${cfg.night === k}">${l}</button>`).join('')}</div></div>
+      <div class="setrow"><div class="mid"><div class="t">Shift light na tela</div><div class="d">Bordas acendem perto da troca e piscam em vermelho no ponto de troca</div></div>${tg('c_shift', cfg.shiftLight, 'Shift light')}</div>
+      <div class="setrow"><div class="mid"><div class="t">Animação de abertura</div><div class="d">Efeito de TV antiga ligando quando o app abre</div></div>${tg('c_intro', cfg.intro, 'Animação de abertura')}</div>
+      <div class="setrow"><div class="mid"><div class="t">Nome na abertura</div><div class="d">Aparece em "Bem-vindo ao ..."</div></div><input id="c_introName" value="${esc(cfg.introName)}" maxlength="16" style="max-width:200px"></div>
       <div class="setrow"><div class="mid"><div class="t">Conectar sozinho</div><div class="d">Liga no adaptador e na fita assim que o app abre</div></div>${tg('c_auto', cfg.auto, 'Conectar sozinho')}</div>
       <div class="setrow"><div class="mid"><div class="t">Combustível no tanque</div><div class="d">Usado na estimativa de consumo</div></div>
         <div class="seg" style="padding:3px"><button data-fuel="gasolina" aria-pressed="${cfg.fuel === 'gasolina'}">Gasolina</button><button data-fuel="etanol" aria-pressed="${cfg.fuel === 'etanol'}">Etanol</button></div></div>
@@ -1358,7 +1535,7 @@ function openImport() {
 /* ---------------- eventos ---------------- */
 document.addEventListener('click', async e => {
   if (document.body.classList.contains('menu') && !e.target.closest('#rail')) { document.body.classList.remove('menu'); return; }
-  const t = e.target.closest('[data-tab],[data-act],[data-gtab],[data-new],[data-edit],[data-done],[data-color],[data-mode],[data-fuel],[data-pick]');
+  const t = e.target.closest('[data-tab],[data-act],[data-gtab],[data-new],[data-edit],[data-done],[data-color],[data-mode],[data-fuel],[data-night],[data-pick]');
   if (!t) return;
   const d = t.dataset;
   if (d.tab) return go(d.tab);
@@ -1372,6 +1549,7 @@ document.addEventListener('click', async e => {
   if (d.color) { cfg.ledColor = d.color; cfg.ledMode = 'manual'; saveCfg(); ledSend(d.color, true); return render(); }
   if (d.mode) { cfg.ledMode = d.mode; saveCfg(); if (d.mode === 'manual') ledSend(cfg.ledColor, true); return render(); }
   if (d.fuel) { cfg.fuel = d.fuel; saveCfg(); return render(); }
+  if (d.night) { cfg.night = d.night; saveCfg(); applyNight(); return render(); }
   if (d.pick) {
     const dev = devices.get(d.addr); if (!dev) return;
     const info = { address: dev.address, name: dev.name || '', type: dev.type };
@@ -1383,7 +1561,8 @@ document.addEventListener('click', async e => {
     case 'connect': if (cfg.sim) { cfg.sim = false; saveCfg(); simStop(); } connectObd(); break;
     case 'disconnect': disconnectObd(); break;
     case 'sim-off': setSim(false); break;
-    case 'trip-reset': L.tripKm = 0; L.tripL = 0; L.vmin = null; L.vmax = null; updateLive(); break;
+    case 'trip-reset': L.tripKm = 0; L.tripL = 0; L.vmin = null; L.vmax = null; L.maxRpm = 0; L.maxSpd = 0; L.maxTemp = 0; updateLive(); break;
+    case 'drag-clear': dragHist = []; save('ka.drag', dragHist); updateLive(); break;
     case 'menu': document.body.classList.toggle('menu'); break;
     case 'pg-prev': goPage(-1); break;
     case 'pg-next': goPage(1); break;
@@ -1401,6 +1580,9 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'c_sim') return setSim(t.checked);
   if (t.id === 'c_auto') { cfg.auto = t.checked; saveCfg(); return; }
+  if (t.id === 'c_shift') { cfg.shiftLight = t.checked; saveCfg(); return; }
+  if (t.id === 'c_intro') { cfg.intro = t.checked; saveCfg(); if (t.checked) playIntro(); return; }
+  if (t.id === 'c_introName') { cfg.introName = t.value.trim().toUpperCase() || 'FOGUETINHO'; saveCfg(); toast('Salvo'); return; }
   if (t.id === 'ledon') { ledPower(t.checked); return; }
   if (t.id === 'ledpick') { cfg.ledColor = t.value.toUpperCase(); cfg.ledMode = 'manual'; saveCfg(); ledSend(cfg.ledColor, true); render(); return; }
   if (t.dataset && t.dataset.cfg) {
@@ -1439,6 +1621,21 @@ function toast(m) { const r = $('#toast'); r.innerHTML = `<div>${esc(m)}</div>`;
 
 /* ---------------- início ---------------- */
 renderRail(); render();
+function playIntro() {
+  const box = $('#intro'), crt = $('#crt');
+  $('#introName').textContent = cfg.introName || 'FOGUETINHO';
+  box.hidden = false; box.classList.remove('gone');
+  crt.className = 'crt'; void crt.offsetWidth; crt.className = 'crt on';
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true;
+    crt.className = 'crt off';
+    setTimeout(() => { box.classList.add('gone'); startSweep(); setTimeout(() => { box.hidden = true; }, 320); }, 650);
+  };
+  const t = setTimeout(finish, 2900);
+  box.onclick = () => { clearTimeout(t); finish(); };
+}
+if (cfg.intro) playIntro(); else startSweep();
 setInterval(updateClock, 15000);
 if (cfg.sim) simStart();
 else if (cfg.auto && cfg.obd && A) connectObd(true);
