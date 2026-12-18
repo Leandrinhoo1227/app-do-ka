@@ -140,20 +140,25 @@ body.dash.menu::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.5
 .ft-meter i{position:absolute;left:0;top:0;bottom:0;background:#2BD14A;transition:width .1s}
 
 /* telas 3, 4 e 5: medidores grandes */
-.p-motor,.p-elet,.p-cons{padding:64px 4% 44px}
+.p-motor{padding:56px 4% 40px}
+.p-elet,.p-cons{padding:64px 4% 44px}
 .rings{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:2vw;height:100%}
 .ring{position:relative;min-width:0;min-height:0}
 .ring canvas{position:absolute;inset:0;width:100%;height:100%}
-.ring .rv{position:absolute;left:0;right:0;top:44%;transform:translateY(-50%);text-align:center;pointer-events:none}
+.ring .rv{position:absolute;left:0;right:0;top:45%;transform:translateY(-50%);text-align:center;pointer-events:none}
 .ring .rv .big{font-size:min(17vh,9vw)}
 .ring .rv .unit{font-size:clamp(16px,3vh,24px)}
-.ring .rl{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-family:var(--f-disp);font-weight:700;font-size:clamp(18px,3.6vh,28px);color:#fff;letter-spacing:.04em}
-.ring .rs{position:absolute;left:0;right:0;top:66%;text-align:center;font-size:clamp(13px,2.4vh,17px);color:var(--muted)}
+.ring .rl{position:absolute;left:0;right:0;top:79%;text-align:center;font-family:var(--f-disp);font-weight:700;font-size:clamp(18px,3.6vh,28px);color:#fff;letter-spacing:.04em}
+.ring .rs{position:absolute;left:0;right:0;top:63%;text-align:center;font-size:clamp(13px,2.4vh,17px);color:var(--muted)}
 .col{display:flex;flex-direction:column;justify-content:center;gap:3vh;min-width:0}
 .vbar{display:flex;flex-direction:column;gap:6px}
 .vbar .tr{height:min(7vh,46px);background:#171a1f;border:1.5px solid #333a44;position:relative;overflow:hidden;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
 .vbar .tr i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#FFC21A,#FF7A1A);transition:width .1s}
-.vbar .row b{font-family:var(--f-num);font-weight:700;font-size:clamp(28px,7vh,52px);color:#fff;line-height:1}
+.vbar .row{display:flex;align-items:baseline;gap:8px}
+.vbar .row .lab{flex:1}
+.vbar .row b{font-family:var(--f-num);font-weight:700;font-size:clamp(26px,6vh,44px);color:#fff;line-height:1}
+.motor-grid{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:1.5vh;height:100%}
+.bars2{display:grid;grid-template-columns:1fr 1fr;gap:3vw;padding:0 2vw}
 .cons-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:1.6vw;height:100%}
 .cbox{background:rgba(18,20,24,.85);border:1.5px solid #2c3139;border-radius:14px;padding:1.6vh 1.6vw;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0}
 .cbox .big{font-size:clamp(34px,10vh,70px)}
@@ -858,12 +863,14 @@ function vPainel() {
 
       <div class="page p-motor">
         <h4>Motor</h4>
-        <div class="rings" style="--n:3">
-          <div class="ring"><canvas id="r-temp"></canvas><div class="rv"><b class="big" id="r-tempv">--</b><div class="unit">°C</div></div><div class="rs" id="r-temps">Temperatura da água</div><div class="rl">Água</div></div>
-          <div class="ring"><canvas id="r-iat"></canvas><div class="rv"><b class="big" id="r-iatv">--</b><div class="unit">°C</div></div><div class="rs">Ar admitido</div><div class="rl">Ar</div></div>
-          <div class="col">
-            <div class="vbar"><div class="lab">Borboleta</div><div class="tr"><i id="b-tps" style="width:0"></i></div><div class="row"><b id="b-tpsv">--</b><span class="unit"> %</span></div></div>
-            <div class="vbar"><div class="lab" id="b-mapk">Coletor</div><div class="tr"><i id="b-map" style="width:0"></i></div><div class="row"><b id="b-mapv">--</b><span class="unit" id="b-mapu"> kPa</span></div></div>
+        <div class="motor-grid">
+          <div class="rings" style="--n:2">
+            <div class="ring"><canvas id="r-temp"></canvas><div class="rv"><b class="big" id="r-tempv">--</b><div class="unit">°C</div></div><div class="rs" id="r-temps">Temperatura da água</div><div class="rl">Água</div></div>
+            <div class="ring"><canvas id="r-iat"></canvas><div class="rv"><b class="big" id="r-iatv">--</b><div class="unit">°C</div></div><div class="rs">Ar admitido</div><div class="rl">Ar</div></div>
+          </div>
+          <div class="bars2">
+            <div class="vbar"><div class="row"><span class="lab">Borboleta</span><b id="b-tpsv">--</b><span class="unit">%</span></div><div class="tr"><i id="b-tps" style="width:0"></i></div></div>
+            <div class="vbar"><div class="row"><span class="lab" id="b-mapk">Coletor</span><b id="b-mapv">--</b><span class="unit" id="b-mapu">kPa</span></div><div class="tr"><i id="b-map" style="width:0"></i></div></div>
           </div>
         </div>
       </div>
@@ -976,7 +983,7 @@ function drawRing(id, val, min, max, zones, ticks) {
   const k = CV[id]; if (!k) return;
   const { x, W, H } = k;
   x.clearRect(0, 0, W, H);
-  const cx = W / 2, cy = H * 0.47, R = Math.min(W * 0.42, H * 0.40), th = Math.max(12, R * 0.12);
+  const cx = W / 2, cy = H * 0.47, R = Math.min(W * 0.44, H * 0.42), th = Math.max(12, R * 0.12);
   const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25;
   const ang = v => a0 + (a1 - a0) * Math.min(1, Math.max(0, (v - min) / (max - min)));
   x.lineCap = 'butt';
@@ -1039,9 +1046,9 @@ function updateLive() {
   txt('r-iatv', T(L.iat));
   const bt = $('#b-tps'); if (bt) bt.style.width = (L.tps || 0) + '%'; txt('b-tpsv', T(L.tps));
   const bm = $('#b-map');
-  if (L.maf != null) { txt('b-mapk', 'Fluxo de ar'); txt('b-mapv', f1(L.maf)); txt('b-mapu', ' g/s'); if (bm) bm.style.width = Math.min(100, L.maf / 80 * 100) + '%'; }
+  if (L.maf != null) { txt('b-mapk', 'Fluxo de ar'); txt('b-mapv', f1(L.maf)); txt('b-mapu', 'g/s'); if (bm) bm.style.width = Math.min(100, L.maf / 80 * 100) + '%'; }
   else if (L.map != null) { txt('b-mapv', T(L.map)); if (bm) bm.style.width = Math.min(100, L.map) + '%'; }
-  else if (L.load != null) { txt('b-mapk', 'Carga'); txt('b-mapv', T(L.load)); txt('b-mapu', ' %'); if (bm) bm.style.width = L.load + '%'; }
+  else if (L.load != null) { txt('b-mapk', 'Carga'); txt('b-mapv', T(L.load)); txt('b-mapu', '%'); if (bm) bm.style.width = L.load + '%'; }
 
   // 4. elétrica
   if (page === 3) drawRing('r-volt', L.volt, 10, 16, [[10, cfg.voltOff, '#FF3B2F'], [cfg.voltOff, cfg.voltRun, '#FFC21A'], [cfg.voltRun, 15.2, '#3DD68C'], [15.2, 16, '#FF3B2F']], [10, 12, 14, 16]);
