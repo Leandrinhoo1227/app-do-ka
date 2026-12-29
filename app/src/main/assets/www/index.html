@@ -1533,6 +1533,9 @@ function vAjustes() {
       <div class="sec-h"><div><h3>Dispositivos Bluetooth</h3><div class="sub">OBD: ${esc(cfg.obd ? (cfg.obd.name || cfg.obd.address) + (cfg.obd.type === 'classic' ? ' (clássico)' : ' (BLE)') : 'nenhum')} · Luzes: ${esc(cfg.led ? (cfg.led.name || cfg.led.address) : 'nenhuma')}</div></div>
         <button class="btn" data-act="scan" id="scanbtn">${svg('search')}Procurar</button></div>
       <div class="list devs" id="devs"></div>
+      <div class="setrow"><div class="mid"><div class="t">Conectar pelo endereço</div><div class="d">Para quando a busca não acha: digite o endereço que a central mostrou (ex.: 41:42:86:9B:65:3A)</div></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="maddr" class="num" placeholder="41:42:86:9B:65:3A" value="${esc(cfg.obd ? cfg.obd.address : '')}" style="flex:1;min-width:200px;background:var(--s2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:18px;text-transform:uppercase">
+        <button class="btn" data-act="manual-ble">Conectar BLE</button><button class="btn" data-act="manual-classic">Conectar clássico</button></div>
       <p class="hint">O Vgate costuma aparecer como "IOS-Vlink", "Android-Vlink" ou "vLinker". A fita de LED costuma aparecer como "ELK-BLEDOM", "duoCo" ou "QHM". Ligue a ignição para o adaptador aparecer.</p>
     </div>
 
@@ -1621,6 +1624,13 @@ document.addEventListener('click', async e => {
     case 'led-disconnect': disconnectLed(); break;
     case 'led-alert': cfg.ledAlert = !cfg.ledAlert; saveCfg(); render(); break;
     case 'scan': scan(); break;
+    case 'manual-ble': case 'manual-classic': {
+      let v = ($('#maddr').value || '').toUpperCase().replace(/[^0-9A-F]/g, '');
+      if (v.length !== 12) { toast('Endereço precisa ter 12 letras/números'); break; }
+      v = v.match(/../g).join(':');
+      cfg.obd = { address: v, name: 'Vgate (manual)', type: d.act === 'manual-classic' ? 'classic' : 'ble' };
+      cfg.sim = false; saveCfg(); simStop(); toast('Conectando em ' + v + '…'); connectObd(); render(); break;
+    }
     case 'export': { const txt = JSON.stringify(db); if (A) A.shareText(txt); else { try { await navigator.clipboard.writeText(txt); toast('Copiado'); } catch (err) { toast('Não deu para copiar'); } } break; }
     case 'import': openImport(); break;
   }
