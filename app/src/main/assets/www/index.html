@@ -19,7 +19,7 @@
   --f-disp:"Rajdhani","sans-serif-condensed","Roboto Condensed",system-ui,sans-serif;
   --f-body:system-ui,-apple-system,"Roboto","Segoe UI",sans-serif;
   --f-num:"Rajdhani","sans-serif-condensed","Roboto Condensed",system-ui,sans-serif;
-  --r:16px;
+  --rad:16px;
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -50,7 +50,7 @@ h2{font-size:24px;text-transform:uppercase}
 .sub{color:var(--muted);font-size:14px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
-.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:14px;min-width:0}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--rad);padding:14px;min-width:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;background:var(--s3);border:1px solid var(--line);font-weight:600;font-size:15px}
 .btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .btn.danger{color:var(--bad)}
@@ -125,8 +125,8 @@ body.dash.menu::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.5
 .ft-top{display:flex;align-items:flex-end;gap:12px;line-height:.85}
 .ft-top .big{font-family:var(--f-num);font-weight:700;font-size:min(17vh,11vw);font-style:italic;letter-spacing:-.01em}
 .ft-pk{display:flex;flex-direction:column;font-family:var(--f-disp);font-weight:600;font-size:clamp(16px,3.4vh,24px);line-height:1;padding-bottom:1.2vh;color:#dfe3ea}
-.ft-scale{position:relative;height:22px;margin-top:.8vh;border-bottom:1.5px solid #6b7280}
-.ft-scale span{position:absolute;bottom:2px;transform:translateX(-50%);font-family:var(--f-disp);font-weight:700;font-size:18px;color:#cfd4dc}
+.ft-scale{position:relative;height:clamp(34px,6.5vh,44px);margin-top:.6vh;border-bottom:1.5px solid #6b7280}
+.ft-scale span{position:absolute;bottom:3px;transform:translateX(-50%);font-family:var(--f-disp);font-weight:700;font-size:clamp(28px,6vh,38px);line-height:1;color:#e6e9ee}
 .ft-scale span.red{color:var(--r)}
 .ft-scale span::after{content:"";position:absolute;left:50%;bottom:-6px;width:1.5px;height:6px;background:#6b7280}
 .ft-bar{position:relative;height:min(9vh,56px);margin-top:4px;background:linear-gradient(90deg,#FFD23F 0%,#FFC21A 22%,#FF7A1A 48%,#FF2D20 72%,#C0000A 100%);clip-path:polygon(0 72%,45% 55%,70% 30%,82% 0,100% 0,100% 100%,0 100%)}
@@ -247,7 +247,7 @@ body.night #night{display:block}
 
 /* ---------- listas ---------- */
 .stack{display:flex;flex-direction:column;gap:12px}
-.list{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.list{background:var(--s1);border:1px solid var(--line);border-radius:var(--rad);overflow:hidden}
 .item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);width:100%;text-align:left;min-height:60px}
 .item:first-child{border-top:0}
 .item .mid{flex:1;min-width:0}
@@ -948,10 +948,10 @@ function fuelPrice() {
 }
 const PAGES = ['Esportivo', 'Pista', 'Motor', 'Elétrica', 'Consumo', 'Desempenho'];
 let page = Math.min(PAGES.length - 1, Math.max(0, load('ka.page', 0)));
-const RPM_MAX = 7000;
+const RPM_MAX = 8000;
 
 function vPainel() {
-  const scale = [1, 2, 3, 4, 5, 6, 7].map(n => `<span class="${n * 1000 >= cfg.rpmShift ? 'red' : ''}" style="left:${n * 1000 / RPM_MAX * 100}%">${n}</span>`).join('');
+  const scale = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `<span class="${n * 1000 >= cfg.rpmShift ? 'red' : ''}" style="left:${n * 1000 / RPM_MAX * 100}%">${n}</span>`).join('');
   const fv = (id, lab, u, mn, mx, lim) => `<div class="fv" id="fv-${id}"><div class="lab">${lab}</div><div class="val"><span id="fv-${id}v">--</span><small style="font-size:.55em;color:#9aa1ab"> ${u}</small></div><div class="box"><span class="mx">${mx}</span>${lim != null ? `<div class="fl" style="bottom:${Math.min(100, (lim - mn) / (mx - mn) * 100)}%"></div>` : ''}<i id="fv-${id}i" style="height:0"></i><span class="mn">${mn}</span></div></div>`;
   return `<section class="dash">
     <div class="hud">
@@ -1140,7 +1140,7 @@ function drawEsporte(rpm) {
   x.textAlign = 'center'; x.textBaseline = 'middle';
   const fs = Math.max(18, R * 0.15);
   x.font = `700 ${fs}px Rajdhani, sans-serif`;
-  for (let n = 0; n <= 7; n++) {
+  for (let n = 0; n <= RPM_MAX / 1000; n++) {
     const a = ang(n * 1000), red = n * 1000 >= cfg.rpmShift;
     x.strokeStyle = red ? '#FF3B2F' : '#FFC21A'; x.lineWidth = 3;
     x.beginPath(); x.moveTo(cx + Math.cos(a) * (R - th / 2 - 4), cy + Math.sin(a) * (R - th / 2 - 4)); x.lineTo(cx + Math.cos(a) * (R - th / 2 - 16), cy + Math.sin(a) * (R - th / 2 - 16)); x.stroke();
