@@ -73,6 +73,10 @@ body.dash.menu #rail{display:flex;position:fixed;left:0;top:0;bottom:0;z-index:5
 body.dash.menu::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:45}
 .dash{position:relative;height:100%;background:radial-gradient(ellipse 80% 70% at 50% 62%,#1a1408 0%,#090a0c 62%,#050607 100%)}
 .dash::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.9;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='60'%3E%3Cpath d='M17.32 0L34.64 10V30L17.32 40L0 30V10ZM17.32 40V60' fill='none' stroke='%23ffffff' stroke-opacity='.05'/%3E%3C/svg%3E");-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 70%,#000 20%,transparent 80%);mask-image:radial-gradient(ellipse 70% 60% at 50% 70%,#000 20%,transparent 80%)}
+.lite .dash::before,.lite .wm{display:none}
+.lite *{text-shadow:none!important;box-shadow:none!important}
+.lite .ft-bar i,.lite .fv .box i,.lite .ft-hb i{transition:none!important}
+.lite .gear-o.glow{-webkit-text-stroke-color:#FFD23F}
 .wm{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%) skewX(-10deg);font-family:var(--f-disp);font-weight:700;font-size:min(80vh,60vw);line-height:1;letter-spacing:-.02em;color:rgba(255,255,255,.028);pointer-events:none;user-select:none;white-space:nowrap}
 .hud{position:absolute;top:8px;left:10px;right:10px;display:flex;gap:10px;align-items:center;z-index:6}
 .hud .grow{flex:1}
@@ -413,7 +417,7 @@ const DEF = {
   sim:true, auto:true, fuel:'gasolina', disp:1.6, ve:80, cal:100,
   tempMax:105, voltRun:13.0, voltOff:12.0, rpmShift:5500, oilInt:5000,
   obd:null, led:null, ledMode:'manual', ledColor:'#F2A93B', ledBright:80, ledOn:true, ledAlert:true,
-  intro:true, introName:'FOGUETINHO', shiftLight:true, night:'auto'
+  intro:true, introName:'FOGUETINHO', shiftLight:true, night:'auto', lite:true
 };
 function load(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
 function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -779,7 +783,7 @@ function tick() {
   }
   if (L.volt != null && L.rpm > 400) { L.vmin = Math.min(L.vmin ?? 99, L.volt); L.vmax = Math.max(L.vmax ?? 0, L.volt); }
   ledAuto();
-  if (tab === 'painel') updateLive();
+  if (tab === 'painel') liveSoon();
 }
 
 function alerts() {
@@ -1195,6 +1199,13 @@ function startSweep() {
   const loop = () => { if (!sweepT0) { updateLive(); return; } updateLive(); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }
+let liveT = 0, liveQ = false;
+function liveSoon() {
+  if (liveQ) return;
+  const gap = cfg.lite ? 110 : 40, wait = Math.max(0, gap - (Date.now() - liveT));
+  liveQ = true;
+  setTimeout(() => requestAnimationFrame(() => { liveQ = false; liveT = Date.now(); updateLive(); }), wait);
+}
 function updateLive() {
   if (introActive) return;
   if (!$('#pages')) return;
@@ -1206,87 +1217,99 @@ function updateLive() {
   txt('clock2', (() => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); })());
 
   // 1. esportivo
-  if (page === 0) drawEsporte(rpm);
-  txt('e-gear', g);
-  txt('e-rpm', live || sw != null ? f0(rpm) : '--'); txt('e-spd', live ? f0(L.speed) : '--');
-  txt('e-temp', T(L.temp)); cls('m-temp', tempState(L.temp), 'mini');
-  txt('e-volt', V(L.volt)); cls('m-volt', voltState(L.volt), 'mini');
-  if (L.kml != null) { txt('e-kml', f1(L.kml)); txt('e-kmlu', 'km/l'); }
-  else if (L.lph != null && live) { txt('e-kml', f1(L.lph)); txt('e-kmlu', 'L/h'); }
-  else txt('e-kml', '--');
+  if (page === 0) {
+    drawEsporte(rpm);
+    txt('e-gear', g);
+    txt('e-rpm', live || sw != null ? f0(rpm) : '--'); txt('e-spd', live ? f0(L.speed) : '--');
+    txt('e-temp', T(L.temp)); cls('m-temp', tempState(L.temp), 'mini');
+    txt('e-volt', V(L.volt)); cls('m-volt', voltState(L.volt), 'mini');
+    if (L.kml != null) { txt('e-kml', f1(L.kml)); txt('e-kmlu', 'km/l'); }
+    else if (L.lph != null && live) { txt('e-kml', f1(L.lph)); txt('e-kmlu', 'L/h'); }
+    else txt('e-kml', '--');
+  }
 
   // 2. pista
-  txt('p-rpm', live || sw != null ? String(Math.round(rpm / 10) * 10) : '--');
-  txt('p-pk', L.maxRpm ? f0(L.maxRpm) : '--');
-  const bar = $('#p-bar'); if (bar) bar.style.width = (100 - Math.min(100, rpm / RPM_MAX * 100)) + '%';
-  txt('p-gear', g); txt('p-spd', live ? f0(L.speed) : '--');
-  txt('p-trip', f1(L.tripKm) + ' km');
-  txt('p-temp', L.temp == null ? '--' : f1(L.temp)); cls('c-temp', tempState(L.temp), 'ft-num');
-  if (L.map != null) { txt('p-mapk', 'MAP'); txt('p-map', ((L.map - 101.3) / 100).toFixed(2).replace('.', ',')); txt('p-mapu', 'bar'); }
-  else if (L.maf != null) { txt('p-mapk', 'Fluxo ar'); txt('p-map', f1(L.maf)); txt('p-mapu', 'g/s'); }
-  else { txt('p-mapk', 'MAP'); txt('p-map', '--'); }
-  const pt = $('#p-tps'); if (pt) pt.style.width = (L.tps || 0) + '%'; txt('p-tpsv', L.tps == null ? '' : Math.round(L.tps) + '%');
-  const trim = L.stft == null && L.ltft == null ? null : (L.stft || 0) + (L.ltft || 0);
-  txt('p-trim', trim == null ? '--' : (trim >= 0 ? '+' : '') + f1(trim) + '%');
-  txt('p-adv', L.adv == null ? '--' : f1(L.adv) + '°');
-  const fvSet = (id, v, mn, mx, dec, st) => {
-    txt('fv-' + id + 'v', v == null ? '--' : dec ? v.toFixed(dec).replace('.', ',') : String(Math.round(v)));
-    const e = $('#fv-' + id + 'i'); if (e) e.style.height = (v == null ? 0 : Math.max(0, Math.min(100, (v - mn) / (mx - mn) * 100))) + '%';
-    cls('fv-' + id, st || '', 'fv');
-  };
-  fvSet('load', L.load, 0, 100, 0, L.load >= 90 ? 'warn' : '');
-  fvSet('o2', L.o2, 0, 1, 2, '');
-  fvSet('volt', L.volt, 11, 15, 1, voltState(L.volt));
-  fvSet('iat', L.iat, 0, 80, 0, L.iat >= 60 ? 'bad' : L.iat >= 50 ? 'warn' : '');
+  if (page === 1) {
+    txt('p-rpm', live || sw != null ? String(Math.round(rpm / 10) * 10) : '--');
+    txt('p-pk', L.maxRpm ? f0(L.maxRpm) : '--');
+    const bar = $('#p-bar'); if (bar) bar.style.width = (100 - Math.min(100, rpm / RPM_MAX * 100)) + '%';
+    txt('p-gear', g); txt('p-spd', live ? f0(L.speed) : '--');
+    txt('p-trip', f1(L.tripKm) + ' km');
+    txt('p-temp', L.temp == null ? '--' : f1(L.temp)); cls('c-temp', tempState(L.temp), 'ft-num');
+    if (L.map != null) { txt('p-mapk', 'MAP'); txt('p-map', ((L.map - 101.3) / 100).toFixed(2).replace('.', ',')); txt('p-mapu', 'bar'); }
+    else if (L.maf != null) { txt('p-mapk', 'Fluxo ar'); txt('p-map', f1(L.maf)); txt('p-mapu', 'g/s'); }
+    else { txt('p-mapk', 'MAP'); txt('p-map', '--'); }
+    const pt = $('#p-tps'); if (pt) pt.style.width = (L.tps || 0) + '%'; txt('p-tpsv', L.tps == null ? '' : Math.round(L.tps) + '%');
+    const trim = L.stft == null && L.ltft == null ? null : (L.stft || 0) + (L.ltft || 0);
+    txt('p-trim', trim == null ? '--' : (trim >= 0 ? '+' : '') + f1(trim) + '%');
+    txt('p-adv', L.adv == null ? '--' : f1(L.adv) + '°');
+    const fvSet = (id, v, mn, mx, dec, st) => {
+      txt('fv-' + id + 'v', v == null ? '--' : dec ? v.toFixed(dec).replace('.', ',') : String(Math.round(v)));
+      const e = $('#fv-' + id + 'i'); if (e) e.style.height = (v == null ? 0 : Math.max(0, Math.min(100, (v - mn) / (mx - mn) * 100))) + '%';
+      cls('fv-' + id, st || '', 'fv');
+    };
+    fvSet('load', L.load, 0, 100, 0, L.load >= 90 ? 'warn' : '');
+    fvSet('o2', L.o2, 0, 1, 2, '');
+    fvSet('volt', L.volt, 11, 15, 1, voltState(L.volt));
+    fvSet('iat', L.iat, 0, 80, 0, L.iat >= 60 ? 'bad' : L.iat >= 50 ? 'warn' : '');
+  }
 
   // 3. motor
   if (page === 2) {
-    drawRing('r-temp', L.temp, 40, 120, [[40, 70, '#4EA8FF'], [70, cfg.tempMax - 6, '#1FAE4B'], [cfg.tempMax - 6, cfg.tempMax, '#FFC21A'], [cfg.tempMax, 120, '#FF3B2F']], [40, 60, 80, 100, 120]);
-    drawRing('r-iat', L.iat, 0, 80, [[0, 50, '#1FAE4B'], [50, 65, '#FFC21A'], [65, 80, '#FF3B2F']], [0, 20, 40, 60, 80]);
+    if (page === 2) {
+      drawRing('r-temp', L.temp, 40, 120, [[40, 70, '#4EA8FF'], [70, cfg.tempMax - 6, '#1FAE4B'], [cfg.tempMax - 6, cfg.tempMax, '#FFC21A'], [cfg.tempMax, 120, '#FF3B2F']], [40, 60, 80, 100, 120]);
+      drawRing('r-iat', L.iat, 0, 80, [[0, 50, '#1FAE4B'], [50, 65, '#FFC21A'], [65, 80, '#FF3B2F']], [0, 20, 40, 60, 80]);
+    }
+    txt('r-tempv', T(L.temp)); txt('r-temps', L.temp == null ? 'Temperatura da água' : L.temp < 70 ? 'Esquentando' : L.temp >= cfg.tempMax ? 'Muito quente!' : 'Normal');
+    txt('r-iatv', T(L.iat));
+    const bt = $('#b-tps'); if (bt) bt.style.width = (L.tps || 0) + '%'; txt('b-tpsv', T(L.tps));
+    const bm = $('#b-map');
+    if (L.maf != null) { txt('b-mapk', 'Fluxo de ar'); txt('b-mapv', f1(L.maf)); txt('b-mapu', 'g/s'); if (bm) bm.style.width = Math.min(100, L.maf / 80 * 100) + '%'; }
+    else if (L.map != null) { txt('b-mapv', T(L.map)); if (bm) bm.style.width = Math.min(100, L.map) + '%'; }
+    else if (L.load != null) { txt('b-mapk', 'Carga'); txt('b-mapv', T(L.load)); txt('b-mapu', '%'); if (bm) bm.style.width = L.load + '%'; }
   }
-  txt('r-tempv', T(L.temp)); txt('r-temps', L.temp == null ? 'Temperatura da água' : L.temp < 70 ? 'Esquentando' : L.temp >= cfg.tempMax ? 'Muito quente!' : 'Normal');
-  txt('r-iatv', T(L.iat));
-  const bt = $('#b-tps'); if (bt) bt.style.width = (L.tps || 0) + '%'; txt('b-tpsv', T(L.tps));
-  const bm = $('#b-map');
-  if (L.maf != null) { txt('b-mapk', 'Fluxo de ar'); txt('b-mapv', f1(L.maf)); txt('b-mapu', 'g/s'); if (bm) bm.style.width = Math.min(100, L.maf / 80 * 100) + '%'; }
-  else if (L.map != null) { txt('b-mapv', T(L.map)); if (bm) bm.style.width = Math.min(100, L.map) + '%'; }
-  else if (L.load != null) { txt('b-mapk', 'Carga'); txt('b-mapv', T(L.load)); txt('b-mapu', '%'); if (bm) bm.style.width = L.load + '%'; }
 
   // 4. elétrica
-  if (page === 3) drawRing('r-volt', L.volt, 10, 16, [[10, cfg.voltOff, '#FF3B2F'], [cfg.voltOff, cfg.voltRun, '#FFC21A'], [cfg.voltRun, 15.2, '#1FAE4B'], [15.2, 16, '#FF3B2F']], [10, 12, 14, 16]);
-  txt('r-voltv', V(L.volt));
-  const running = L.rpm > 400;
-  txt('r-volts', L.volt == null ? 'Tensão do sistema' : running ? 'Motor ligado' : 'Motor desligado');
-  let st = '--';
-  if (L.volt != null) st = L.volt > 15.2 ? 'Tensão alta' : running ? (L.volt >= cfg.voltRun ? 'Carregando' : 'Carga fraca') : (L.volt >= 12.4 ? 'Bateria boa' : L.volt >= cfg.voltOff ? 'Bateria média' : 'Bateria baixa');
-  txt('v-stat', st);
-  txt('v-mm', L.vmin != null ? `${f1(L.vmin)} / ${f1(L.vmax)} V` : '--');
+  if (page === 3) {
+    if (page === 3) drawRing('r-volt', L.volt, 10, 16, [[10, cfg.voltOff, '#FF3B2F'], [cfg.voltOff, cfg.voltRun, '#FFC21A'], [cfg.voltRun, 15.2, '#1FAE4B'], [15.2, 16, '#FF3B2F']], [10, 12, 14, 16]);
+    txt('r-voltv', V(L.volt));
+    const running = L.rpm > 400;
+    txt('r-volts', L.volt == null ? 'Tensão do sistema' : running ? 'Motor ligado' : 'Motor desligado');
+    let st = '--';
+    if (L.volt != null) st = L.volt > 15.2 ? 'Tensão alta' : running ? (L.volt >= cfg.voltRun ? 'Carregando' : 'Carga fraca') : (L.volt >= 12.4 ? 'Bateria boa' : L.volt >= cfg.voltOff ? 'Bateria média' : 'Bateria baixa');
+    txt('v-stat', st);
+    txt('v-mm', L.vmin != null ? `${f1(L.vmin)} / ${f1(L.vmax)} V` : '--');
+  }
 
   // 5. consumo
-  if (L.kml != null) { txt('k-inst', 'Agora'); txt('k-instv', f1(L.kml)); txt('k-instu', 'km/l'); }
-  else if (L.lph != null && live) { txt('k-inst', 'Parado'); txt('k-instv', f1(L.lph)); txt('k-instu', 'litros por hora'); }
-  else txt('k-instv', '--');
-  txt('k-avg', L.tripL > 0.05 && L.tripKm > 0.3 ? f1(L.tripKm / L.tripL) : '--');
-  txt('k-km', f1(L.tripKm)); txt('k-l', f2(L.tripL));
-  const pr = fuelPrice(); txt('k-cost', pr ? brl(L.tripL * pr) : '--');
+  if (page === 4) {
+    if (L.kml != null) { txt('k-inst', 'Agora'); txt('k-instv', f1(L.kml)); txt('k-instu', 'km/l'); }
+    else if (L.lph != null && live) { txt('k-inst', 'Parado'); txt('k-instv', f1(L.lph)); txt('k-instu', 'litros por hora'); }
+    else txt('k-instv', '--');
+    txt('k-avg', L.tripL > 0.05 && L.tripKm > 0.3 ? f1(L.tripKm / L.tripL) : '--');
+    txt('k-km', f1(L.tripKm)); txt('k-l', f2(L.tripL));
+    const pr = fuelPrice(); txt('k-cost', pr ? brl(L.tripL * pr) : '--');
 
-  // shift light
-  const sh = $('#shift');
-  if (sh) sh.className = !cfg.shiftLight || !(live || sw != null) ? '' : rpm >= cfg.rpmShift ? 'go' : rpm >= cfg.rpmShift - 500 ? 'pre' : '';
+    // shift light
+    const sh = $('#shift');
+    if (sh) sh.className = !cfg.shiftLight || !(live || sw != null) ? '' : rpm >= cfg.rpmShift ? 'go' : rpm >= cfg.rpmShift - 500 ? 'pre' : '';
+  }
 
   // 6. desempenho
-  const stTxt = { idle: 'Pare o carro para armar', armed: 'Pronto: pode sair!', run: 'Valendo!', done: 'Chegou nos 100!', abort: 'Cancelado: pare para tentar de novo' }[D.st];
-  txt('d-state', stTxt); cls('d-state', D.st, 'state');
-  txt('d-timer', D.st === 'run' ? f2(Math.max(0, (Date.now() - D.t0) / 1000)) : D.t100 != null ? f2(D.t100) : '0,00');
-  txt('d-60', D.t60 != null ? f2(D.t60) + ' s' : '--');
-  txt('d-dist', D.st === 'run' || D.st === 'done' ? Math.round(D.dist) + ' m' : '--');
-  txt('d-spd', live ? f0(L.speed) : '--');
-  txt('r-maxrpm', L.maxRpm ? f0(L.maxRpm) : '--'); txt('r-maxspd', L.maxSpd ? f0(L.maxSpd) : '--'); txt('r-maxtemp', L.maxTemp ? String(Math.round(L.maxTemp)) : '--');
-  const hb = $('#d-hist');
-  if (hb) {
-    const h = dragHist.length ? dragHist.map((r, i) => `<div class="${i === 0 ? 'best' : ''}"><span>${esc(dLong(r.d))}${r.t60 ? ' · 0–60 em ' + f2(r.t60) + ' s' : ''}</span><b>${f2(r.t)} s</b></div>`).join('') + `<button class="btn" data-act="drag-clear" style="margin-top:6px;min-height:40px">Apagar histórico</button>`
-      : `<div><span>Nenhuma arrancada ainda. Use só em local fechado e seguro.</span></div>`;
-    if (hb.dataset.h !== h) { hb.innerHTML = h; hb.dataset.h = h; }
+  if (page === 5) {
+    const stTxt = { idle: 'Pare o carro para armar', armed: 'Pronto: pode sair!', run: 'Valendo!', done: 'Chegou nos 100!', abort: 'Cancelado: pare para tentar de novo' }[D.st];
+    txt('d-state', stTxt); cls('d-state', D.st, 'state');
+    txt('d-timer', D.st === 'run' ? f2(Math.max(0, (Date.now() - D.t0) / 1000)) : D.t100 != null ? f2(D.t100) : '0,00');
+    txt('d-60', D.t60 != null ? f2(D.t60) + ' s' : '--');
+    txt('d-dist', D.st === 'run' || D.st === 'done' ? Math.round(D.dist) + ' m' : '--');
+    txt('d-spd', live ? f0(L.speed) : '--');
+    txt('r-maxrpm', L.maxRpm ? f0(L.maxRpm) : '--'); txt('r-maxspd', L.maxSpd ? f0(L.maxSpd) : '--'); txt('r-maxtemp', L.maxTemp ? String(Math.round(L.maxTemp)) : '--');
+    const hb = $('#d-hist');
+    if (hb) {
+      const h = dragHist.length ? dragHist.map((r, i) => `<div class="${i === 0 ? 'best' : ''}"><span>${esc(dLong(r.d))}${r.t60 ? ' · 0–60 em ' + f2(r.t60) + ' s' : ''}</span><b>${f2(r.t)} s</b></div>`).join('') + `<button class="btn" data-act="drag-clear" style="margin-top:6px;min-height:40px">Apagar histórico</button>`
+        : `<div><span>Nenhuma arrancada ainda. Use só em local fechado e seguro.</span></div>`;
+      if (hb.dataset.h !== h) { hb.innerHTML = h; hb.dataset.h = h; }
+    }
   }
 
   // alertas
@@ -1523,6 +1546,7 @@ function vAjustes() {
       <div class="setrow"><div class="mid"><div class="t">Modo noturno</div><div class="d">Escurece a tela para não ofuscar. Automático: das 18h às 6h</div></div>
         <div class="seg" style="padding:3px">${[['auto', 'Auto'], ['on', 'Sempre'], ['off', 'Nunca']].map(([k, l]) => `<button data-night="${k}" aria-pressed="${cfg.night === k}">${l}</button>`).join('')}</div></div>
       <div class="setrow"><div class="mid"><div class="t">Shift light na tela</div><div class="d">Bordas acendem perto da troca e piscam em vermelho no ponto de troca</div></div>${tg('c_shift', cfg.shiftLight, 'Shift light')}</div>
+      <div class="setrow"><div class="mid"><div class="t">Modo leve</div><div class="d">Tira brilhos e sombras e atualiza menos vezes por segundo. Deixa o app mais liso na central</div></div>${tg('c_lite', cfg.lite, 'Modo leve')}</div>
       <div class="setrow"><div class="mid"><div class="t">Animação de abertura</div><div class="d">Efeito de TV antiga ligando quando o app abre</div></div>${tg('c_intro', cfg.intro, 'Animação de abertura')}</div>
       <div class="setrow"><div class="mid"><div class="t">Nome na abertura</div><div class="d">Aparece em "Bem-vindo ao ..."</div></div><input id="c_introName" value="${esc(cfg.introName)}" maxlength="16" style="max-width:200px"></div>
       <div class="setrow"><div class="mid"><div class="t">Conectar sozinho</div><div class="d">Liga no adaptador e na fita assim que o app abre</div></div>${tg('c_auto', cfg.auto, 'Conectar sozinho')}</div>
@@ -1641,6 +1665,7 @@ document.addEventListener('change', e => {
   if (t.id === 'c_sim') return setSim(t.checked);
   if (t.id === 'c_auto') { cfg.auto = t.checked; saveCfg(); return; }
   if (t.id === 'c_shift') { cfg.shiftLight = t.checked; saveCfg(); return; }
+  if (t.id === 'c_lite') { cfg.lite = t.checked; saveCfg(); document.body.classList.toggle('lite', cfg.lite); return; }
   if (t.id === 'c_intro') { cfg.intro = t.checked; saveCfg(); if (t.checked) playIntro(); return; }
   if (t.id === 'c_introName') { cfg.introName = t.value.trim().toUpperCase() || 'FOGUETINHO'; saveCfg(); toast('Salvo'); return; }
   if (t.id === 'ledon') { ledPower(t.checked); return; }
@@ -1704,6 +1729,7 @@ function playIntro() {
   if (document.readyState === 'complete') begin(); else addEventListener('load', begin, { once: true });
   box.onclick = finish;
 }
+document.body.classList.toggle('lite', !!cfg.lite);
 if (cfg.intro) playIntro(); else { $('#intro').hidden = true; startSweep(); }
 setInterval(updateClock, 15000);
 if (cfg.sim) simStart();
