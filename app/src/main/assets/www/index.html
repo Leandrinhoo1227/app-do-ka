@@ -119,29 +119,47 @@ body.dash.menu::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.5
 .mini.bad{border-color:var(--r)} .mini.bad b{color:var(--r)}
 .mini.cool b{color:var(--cool)}
 
-/* tela 2: pista */
-.p-pista{display:flex;flex-direction:column;padding:96px 5% 40px;gap:1.5vh}
-.ft-top{display:flex;align-items:baseline;gap:10px}
-.ft-top .big{font-size:min(17vh,11vw)}
-.ft-top .unit{font-size:28px}
-.ft-bar{position:relative;height:min(9vh,60px);background:linear-gradient(90deg,#FFD23F 0%,#FFC21A 22%,#FF7A1A 48%,#FF2D20 72%,#C0000A 100%);clip-path:polygon(0 72%,45% 55%,70% 30%,82% 0,100% 0,100% 100%,0 100%)}
-.ft-bar i{position:absolute;top:0;right:0;bottom:0;background:#15181d;transition:width .08s linear}
-.ft-scale{display:flex;justify-content:space-between;font-family:var(--f-disp);font-weight:700;font-size:20px;color:#fff;padding:0 2px}
+/* tela 2: pista (estilo FT450) */
+.p-pista{display:flex;flex-direction:column;padding:62px 4% 30px;gap:0;color:#fff}
+.p-pista .lab{color:#e9ecf1;font-family:var(--f-disp);font-weight:600;font-size:clamp(15px,3vh,21px);letter-spacing:.02em;text-transform:none}
+.ft-top{display:flex;align-items:flex-end;gap:12px;line-height:.85}
+.ft-top .big{font-family:var(--f-num);font-weight:700;font-size:min(17vh,11vw);font-style:italic;letter-spacing:-.01em}
+.ft-pk{display:flex;flex-direction:column;font-family:var(--f-disp);font-weight:600;font-size:clamp(16px,3.4vh,24px);line-height:1;padding-bottom:1.2vh;color:#dfe3ea}
+.ft-scale{position:relative;height:22px;margin-top:.8vh;border-bottom:1.5px solid #6b7280}
+.ft-scale span{position:absolute;bottom:2px;transform:translateX(-50%);font-family:var(--f-disp);font-weight:700;font-size:18px;color:#cfd4dc}
 .ft-scale span.red{color:var(--r)}
-.ft-mid{flex:1;display:grid;grid-template-columns:1fr 1fr 1.6fr;align-items:center;gap:2vw;min-height:0}
-.ft-side{display:flex;flex-direction:column;gap:2px}
-.ft-side b{font-family:var(--f-num);font-weight:700;font-size:clamp(22px,5vh,36px);color:#fff}
-.ft-gear,.ft-spd{text-align:center}
-.ft-gear .big{font-size:min(36vh,22vw)}
-.ft-spd{text-align:right}
-.ft-spd .big{font-size:min(26vh,16vw)}
-.ft-spd .unit{font-size:22px}
-.ft-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.4vw;align-items:end}
-.ft-cell{text-align:center}
-.ft-cell b{display:block;font-family:var(--f-num);font-weight:700;font-size:clamp(24px,6vh,46px);color:#fff;line-height:1}
-.ft-cell.warn b{color:var(--y)} .ft-cell.bad b{color:var(--r)} .ft-cell.cool b{color:var(--cool)}
-.ft-meter{height:min(5vh,30px);background:#1f242b;border:1.5px solid #555;margin-top:4px;position:relative;overflow:hidden}
-.ft-meter i{position:absolute;left:0;top:0;bottom:0;background:#1FAE4B;transition:width .1s}
+.ft-scale span::after{content:"";position:absolute;left:50%;bottom:-6px;width:1.5px;height:6px;background:#6b7280}
+.ft-bar{position:relative;height:min(9vh,56px);margin-top:4px;background:linear-gradient(90deg,#FFD23F 0%,#FFC21A 22%,#FF7A1A 48%,#FF2D20 72%,#C0000A 100%);clip-path:polygon(0 72%,45% 55%,70% 30%,82% 0,100% 0,100% 100%,0 100%)}
+.ft-bar i{position:absolute;top:0;right:0;bottom:0;background:#15181d;transition:width .08s linear}
+.ft-mid{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:2.4vw;margin-top:2.2vh;padding-bottom:1.6vh;border-bottom:1.5px solid #3a3f47;align-items:end}
+.ft-num{display:flex;flex-direction:column;line-height:.9}
+.ft-num b{font-family:var(--f-num);font-weight:700;font-style:italic;font-size:min(14vh,9vw)}
+.ft-num{align-items:flex-start}
+.ft-num .u{font-size:16px;color:#9aa1ab;margin:-2px 0 0 4px}
+.ft-num.warn b{color:var(--y)} .ft-num.bad b{color:var(--r)} .ft-num.cool b{color:var(--cool)}
+.ft-side{display:flex;flex-direction:column;gap:1.2vh}
+.ft-hb{position:relative;height:16px;background:#14171c;border:1px solid #3a3f47;margin-top:3px}
+.ft-hb i{position:absolute;left:0;top:0;bottom:0;background:#fff;transition:width .1s}
+.ft-hs{display:flex;justify-content:space-between;font-size:13px;color:#9aa1ab;margin-top:1px}
+.ft-pair{display:grid;grid-template-columns:1fr 1fr;gap:1.4vw}
+.ft-pair b{display:block;font-family:var(--f-num);font-weight:700;font-style:italic;font-size:clamp(24px,6vh,40px);line-height:1}
+.ft-bot{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.5fr;gap:3vw;margin-top:2vh}
+.ft-gs{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto;gap:0 2.4vw;align-items:end;min-height:0}
+.ft-gs b{font-family:var(--f-num);font-weight:700;line-height:.85}
+.ft-gs .g b{font-size:min(24vh,15vw)}
+.ft-gs .s b{font-style:italic;font-size:min(13vh,8vw)}
+.ft-data{grid-column:1/3;display:inline-flex;gap:10px;align-items:baseline;border:1.5px solid #6b7280;padding:3px 12px;margin-top:1vh;justify-self:start;transform:skewX(-8deg)}
+.ft-data b{font-family:var(--f-num);font-weight:700;font-size:20px;color:#c9d3ff}
+.ft-vbars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6vw;min-height:0}
+.fv{display:flex;flex-direction:column;min-height:0}
+.fv .lab{text-align:center;white-space:nowrap}
+.fv .val{text-align:center;font-family:var(--f-num);font-weight:700;font-style:italic;font-size:clamp(18px,4vh,28px);line-height:1}
+.fv .box{position:relative;flex:1;min-height:40px;margin-top:4px;background:#14171c;border:1.5px solid #4b515a}
+.fv .box i{position:absolute;left:0;right:0;bottom:0;background:#22C55E;box-shadow:0 0 12px rgba(34,197,94,.35);transition:height .15s}
+.fv.warn .box i{background:var(--y)} .fv.bad .box i{background:var(--r)}
+.fv .fl{position:absolute;left:-1px;right:-1px;height:3px;margin-bottom:-1px;background:#FF2D20;z-index:2}
+.fv .mx,.fv .mn{position:absolute;left:0;right:0;text-align:center;font-size:12px;color:#9aa1ab;z-index:1}
+.fv .mx{top:2px} .fv .mn{bottom:2px;color:#0b0d10;font-weight:700}
 
 /* telas 3, 4 e 5: medidores grandes */
 .p-motor{padding:76px 4% 104px}
@@ -309,7 +327,6 @@ textarea{min-height:120px;resize:vertical;font-family:monospace;font-size:13px}
 #toast div{background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14.5px;text-align:center}
 .hint{font-size:13px;color:var(--muted);line-height:1.45}
 .sec-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -407,7 +424,7 @@ const saveDb = () => save('ka.data', db);
 saveDb();
 
 /* ---------------- estado ao vivo ---------------- */
-const L = { rpm:0, speed:0, temp:null, iat:null, tps:null, load:null, map:null, maf:null, volt:null, stft:null, ltft:null, o2:null, lph:null, kml:null, tripKm:0, tripL:0, ts:0 };
+const L = { rpm:0, speed:0, temp:null, adv:null, iat:null, tps:null, load:null, map:null, maf:null, volt:null, stft:null, ltft:null, o2:null, lph:null, kml:null, tripKm:0, tripL:0, ts:0 };
 let conn = 'off';              // off | connecting | init | on | sim
 let mil = null, milCount = 0, dtcs = null, supported = new Set(), proto = '';
 let tab = load('ka.tab', 'painel');
@@ -416,7 +433,7 @@ let devices = new Map(), scanState = 'idle';
 const termLog = [];
 
 function resetLive() {
-  Object.assign(L, { rpm:0, speed:0, temp:null, iat:null, tps:null, load:null, map:null, maf:null, volt:null, stft:null, ltft:null, o2:null, lph:null, kml:null, ts:0 });
+  Object.assign(L, { rpm:0, speed:0, temp:null, adv:null, iat:null, tps:null, load:null, map:null, maf:null, volt:null, stft:null, ltft:null, o2:null, lph:null, kml:null, ts:0 });
 }
 
 /* ---------------- ponte Android ---------------- */
@@ -504,6 +521,7 @@ const PIDS = {
   '0B': b => ['map', b[0]],
   '0C': b => b.length > 1 ? ['rpm', (b[0] * 256 + b[1]) / 4] : null,
   '0D': b => ['speed', b[0]],
+  '0E': b => ['adv', b[0] / 2 - 64],
   '0F': b => ['iat', b[0] - 40],
   '10': b => b.length > 1 ? ['maf', (b[0] * 256 + b[1]) / 100] : null,
   '11': b => ['tps', b[0] * 100 / 255],
@@ -549,7 +567,7 @@ async function obdStart() {
 async function poll() {
   let n = 0;
   const fast = ['0C', '0D'].filter(p => supported.has(p));
-  const slow = ['05', '0F', '11', '04', '0B', '10', '06', '07', '14'].filter(p => supported.has(p));
+  const slow = ['05', '0F', '11', '04', '0B', '10', '06', '07', '0E', '14'].filter(p => supported.has(p));
   while (conn === 'on') {
     for (const p of fast) await readPid(p);
     if (slow.length) await readPid(slow[n % slow.length]);
@@ -659,7 +677,7 @@ async function clearDtcs() {
 let simTimer = null, simT = 0, simV = 0;
 function simStart() {
   if (simTimer) return;
-  conn = 'sim'; mil = false; milCount = 0; supported = new Set(['04','05','0B','0C','0D','0F','11']);
+  conn = 'sim'; mil = false; milCount = 0; supported = new Set(['04','05','06','07','0B','0C','0D','0E','0F','11','14']);
   L.temp = L.temp ?? 38; L.ts = Date.now();
   simTimer = setInterval(() => {
     simT += 0.2;
@@ -683,6 +701,9 @@ function simStart() {
     L.load = Math.round(20 + L.tps * 0.7);
     L.map = Math.round(30 + L.tps * 0.65);
     L.volt = 14.0 + Math.sin(simT / 3) * 0.12;
+    L.adv = Math.round((10 + L.rpm / 250 - L.tps / 8) * 2) / 2;
+    L.stft = Math.round((Math.sin(simT * 1.7) * 4 + (pushing ? -3 : 1)) * 10) / 10; L.ltft = 2.3;
+    L.o2 = Math.max(0.05, Math.min(0.95, 0.45 + Math.sin(simT * 3.1) * 0.38 + (pushing ? 0.2 : 0)));
     tick();
   }, 150);
   renderStatus();
@@ -930,7 +951,8 @@ let page = Math.min(PAGES.length - 1, Math.max(0, load('ka.page', 0)));
 const RPM_MAX = 7000;
 
 function vPainel() {
-  const scale = [1, 2, 3, 4, 5, 6, 7].map(n => `<span class="${n * 1000 >= cfg.rpmShift ? 'red' : ''}">${n}</span>`).join('');
+  const scale = [1, 2, 3, 4, 5, 6, 7].map(n => `<span class="${n * 1000 >= cfg.rpmShift ? 'red' : ''}" style="left:${n * 1000 / RPM_MAX * 100}%">${n}</span>`).join('');
+  const fv = (id, lab, u, mn, mx, lim) => `<div class="fv" id="fv-${id}"><div class="lab">${lab}</div><div class="val"><span id="fv-${id}v">--</span><small style="font-size:.55em;color:#9aa1ab"> ${u}</small></div><div class="box"><span class="mx">${mx}</span>${lim != null ? `<div class="fl" style="bottom:${Math.min(100, (lim - mn) / (mx - mn) * 100)}%"></div>` : ''}<i id="fv-${id}i" style="height:0"></i><span class="mn">${mn}</span></div></div>`;
   return `<section class="dash">
     <div class="hud">
       <button class="hbtn" data-act="menu" aria-label="Abrir menu">${svg('menu')}</button>
@@ -955,23 +977,29 @@ function vPainel() {
       </div>
 
       <div class="page p-pista">
-        <div class="ft-top"><b class="big" id="p-rpm">0</b><span class="unit">RPM</span></div>
-        <div class="ft-bar"><i id="p-bar" style="width:100%"></i></div>
+        <div class="ft-top"><b class="big" id="p-rpm">0</b><div class="ft-pk"><span id="p-pk">--</span><span>RPM</span></div></div>
         <div class="ft-scale">${scale}</div>
+        <div class="ft-bar" id="p-barw"><i id="p-bar" style="width:100%"></i></div>
         <div class="ft-mid">
+          <div class="ft-num" id="c-temp"><div class="lab">T.Motor</div><b id="p-temp">--</b><span class="u">°C</span></div>
+          <div class="ft-num"><div class="lab" id="p-mapk">MAP</div><b id="p-map">--</b><span class="u" id="p-mapu">bar</span></div>
           <div class="ft-side">
-            <div class="lab">Odômetro</div><b id="p-odo">--</b>
-            <div class="lab" style="margin-top:1vh">Viagem</div><b id="p-trip">0,0</b>
+            <div><div class="lab">TPS <span id="p-tpsv"></span></div><div class="ft-hb"><i id="p-tps" style="width:0"></i></div><div class="ft-hs"><span>0</span><span>50</span><span>100</span></div></div>
+            <div class="ft-pair"><div><div class="lab">Cor. Comb</div><b id="p-trim">--</b></div><div><div class="lab">Ignição</div><b id="p-adv">--</b></div></div>
           </div>
-          <div class="ft-gear"><b class="big gear-o glow" id="p-gear">N</b></div>
-          <div class="ft-spd"><div class="lab">Velocidade</div><b class="big" id="p-spd">0</b><div class="unit">km/h</div></div>
         </div>
-        <div class="ft-row">
-          <div class="ft-cell" id="c-temp"><div class="lab">T. Motor</div><b id="p-temp">--</b></div>
-          <div class="ft-cell" id="c-volt"><div class="lab">Bateria</div><b id="p-volt">--</b></div>
-          <div class="ft-cell" id="c-iat"><div class="lab">T. Ar</div><b id="p-iat">--</b></div>
-          <div class="ft-cell"><div class="lab">Borboleta</div><div class="ft-meter"><i id="p-tps" style="width:0"></i></div></div>
-          <div class="ft-cell"><div class="lab" id="p-kmlk">km/l</div><b id="p-kml">--</b></div>
+        <div class="ft-bot">
+          <div class="ft-gs">
+            <div class="g"><div class="lab">Marcha</div><b class="gear-o glow" id="p-gear">N</b></div>
+            <div class="s"><div class="lab">km/h</div><b id="p-spd">0</b></div>
+            <div class="ft-data"><span class="lab">Viagem</span><b id="p-trip">0,0 km</b></div>
+          </div>
+          <div class="ft-vbars">
+            ${fv('load', 'Carga', '%', 0, 100, 90)}
+            ${fv('o2', 'Sonda', 'V', 0, 1, null)}
+            ${fv('volt', 'Bateria', 'V', 11, 15, 15.2)}
+            ${fv('iat', 'T.Ar', '°C', 0, 80, 60)}
+          </div>
         </div>
       </div>
 
@@ -1188,14 +1216,27 @@ function updateLive() {
 
   // 2. pista
   txt('p-rpm', live || sw != null ? String(Math.round(rpm / 10) * 10) : '--');
+  txt('p-pk', L.maxRpm ? f0(L.maxRpm) : '--');
   const bar = $('#p-bar'); if (bar) bar.style.width = (100 - Math.min(100, rpm / RPM_MAX * 100)) + '%';
   txt('p-gear', g); txt('p-spd', live ? f0(L.speed) : '--');
-  txt('p-odo', f0(db.car.km) + ' km'); txt('p-trip', f1(L.tripKm) + ' km');
-  txt('p-temp', T(L.temp)); cls('c-temp', tempState(L.temp), 'ft-cell');
-  txt('p-volt', V(L.volt)); cls('c-volt', voltState(L.volt), 'ft-cell');
-  txt('p-iat', T(L.iat));
-  const pt = $('#p-tps'); if (pt) pt.style.width = (L.tps || 0) + '%';
-  if (L.kml != null) { txt('p-kml', f1(L.kml)); txt('p-kmlk', 'km/l'); } else if (L.lph != null && live) { txt('p-kml', f1(L.lph)); txt('p-kmlk', 'L/h'); } else txt('p-kml', '--');
+  txt('p-trip', f1(L.tripKm) + ' km');
+  txt('p-temp', L.temp == null ? '--' : f1(L.temp)); cls('c-temp', tempState(L.temp), 'ft-num');
+  if (L.map != null) { txt('p-mapk', 'MAP'); txt('p-map', ((L.map - 101.3) / 100).toFixed(2).replace('.', ',')); txt('p-mapu', 'bar'); }
+  else if (L.maf != null) { txt('p-mapk', 'Fluxo ar'); txt('p-map', f1(L.maf)); txt('p-mapu', 'g/s'); }
+  else { txt('p-mapk', 'MAP'); txt('p-map', '--'); }
+  const pt = $('#p-tps'); if (pt) pt.style.width = (L.tps || 0) + '%'; txt('p-tpsv', L.tps == null ? '' : Math.round(L.tps) + '%');
+  const trim = L.stft == null && L.ltft == null ? null : (L.stft || 0) + (L.ltft || 0);
+  txt('p-trim', trim == null ? '--' : (trim >= 0 ? '+' : '') + f1(trim) + '%');
+  txt('p-adv', L.adv == null ? '--' : f1(L.adv) + '°');
+  const fvSet = (id, v, mn, mx, dec, st) => {
+    txt('fv-' + id + 'v', v == null ? '--' : dec ? v.toFixed(dec).replace('.', ',') : String(Math.round(v)));
+    const e = $('#fv-' + id + 'i'); if (e) e.style.height = (v == null ? 0 : Math.max(0, Math.min(100, (v - mn) / (mx - mn) * 100))) + '%';
+    cls('fv-' + id, st || '', 'fv');
+  };
+  fvSet('load', L.load, 0, 100, 0, L.load >= 90 ? 'warn' : '');
+  fvSet('o2', L.o2, 0, 1, 2, '');
+  fvSet('volt', L.volt, 11, 15, 1, voltState(L.volt));
+  fvSet('iat', L.iat, 0, 80, 0, L.iat >= 60 ? 'bad' : L.iat >= 50 ? 'warn' : '');
 
   // 3. motor
   if (page === 2) {
