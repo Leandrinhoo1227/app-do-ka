@@ -1556,9 +1556,10 @@ function vAjustes() {
 function renderDevices() {
   const box = $('#devs'); if (!box) return;
   const b = $('#scanbtn'); if (b) b.innerHTML = scanState === 'scanning' ? 'Procurando…' : svg('search') + 'Procurar';
-  const list = [...devices.values()].sort((a, b) => (b.name ? 1 : 0) - (a.name ? 1 : 0) || (b.rssi || -999) - (a.rssi || -999));
+  const isObd = d => /vlink|obd|elm|vgate|icar|veepeak|obdlink/i.test(d.name || '');
+  const list = [...devices.values()].sort((a, b) => isObd(b) - isObd(a) || (b.name ? 1 : 0) - (a.name ? 1 : 0) || (b.rssi || -999) - (a.rssi || -999));
   if (!list.length) { box.innerHTML = `<div class="empty">${scanState === 'scanning' ? 'Procurando dispositivos…' : 'Toque em Procurar.'}</div>`; return; }
-  box.innerHTML = list.map(d => `<div class="item"><div class="mid"><div class="t">${esc(d.name || 'Sem nome')}</div><div class="d">${esc(d.address)} · ${d.type === 'classic' ? 'clássico' : 'BLE'}${d.bonded ? ' · pareado' : ''}${d.rssi ? ' · ' + d.rssi + ' dBm' : ''}</div></div>
+  box.innerHTML = list.map(d => `<div class="item"><div class="mid"><div class="t">${esc(d.name || 'Sem nome')}${isObd(d) ? ' <span style="color:var(--y);font-size:.8em">● adaptador OBD</span>' : ''}</div><div class="d">${esc(d.address)} · ${d.type === 'classic' ? 'clássico' : 'BLE'}${d.bonded ? ' · pareado' : ''}${d.rssi ? ' · ' + d.rssi + ' dBm' : ''}</div></div>
     <button class="btn" data-pick="obd" data-addr="${esc(d.address)}">OBD</button><button class="btn" data-pick="led" data-addr="${esc(d.address)}">Luz</button></div>`).join('');
 }
 

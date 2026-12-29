@@ -13,7 +13,10 @@ import android.bluetooth.BluetoothSocket
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -52,8 +55,57 @@ class BtHub(private val a: MainActivity) {
     private val adapter: BluetoothAdapter? get() = mgr?.adapter
     private val main = Handler(Looper.getMainLooper())
     private var scanning = false
+    private var bleOn = false
+    private var classicOn = false
     private val obd = ElmLink(a)
     private val led = LedLink(a)
+
+    private fun sendDev(d: BluetoothDevice, type: String, rssi: Int? = null) {
+        val name = try { d.name ?: "" } catch (_: SecurityException) { "" }
+        val j = JSONObject().put("address", d.address).put("name", name).put("type", type)
+        if (rssi != null) j.put("rssi", rssi)
+        try { if (d.bondState == BluetoothDevice.BOND_BONDED) j.put("bonded", true) } catch (_: SecurityException) { }
+        a.js("onDevice", j.toString())
+    }
+
+    /** Busca clássica (a mesma que acha celulares) e senha automática 1234 dos adaptadores OBD. */
+    private val rx = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            val d: BluetoothDevice? = if (Build.VERSION.SDK_INT >= 33)
+                i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+            else @Suppress("DEPRECATION") i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+            when (i.action) {
+                BluetoothDevice.ACTION_FOUND -> if (d != null) {
+                    val rssi = i.getShortExtra(BluetoothDevice.EXTRA_RSSI, Short.MIN_VALUE).toInt()
+                    sendDev(d, if (d.type == BluetoothDevice.DEVICE_TYPE_LE) "ble" else "classic", if (rssi == Short.MIN_VALUE.toInt()) null else rssi)
+                }
+                BluetoothAdapter.ACTION_DISCOVERY_FINISHED -> { classicOn = false; finishIfIdle() }
+                BluetoothDevice.ACTION_PAIRING_REQUEST -> if (d != null) {
+                    val variant = i.getIntExtra(BluetoothDevice.EXTRA_PAIRING_VARIANT, -1)
+                    if (variant == 0 /* PIN */ && ElmLink.pairingTarget == d.address) {
+                        try { d.setPin("1234".toByteArray()); abortBroadcast() } catch (_: Exception) { }
+                    }
+                }
+            }
+        }
+    }
+
+    init {
+        val f = IntentFilter().apply {
+            addAction(BluetoothDevice.ACTION_FOUND)
+            addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED)
+            addAction(BluetoothDevice.ACTION_PAIRING_REQUEST)
+            priority = IntentFilter.SYSTEM_HIGH_PRIORITY - 1
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= 33) a.registerReceiver(rx, f, Context.RECEIVER_EXPORTED)
+            else a.registerReceiver(rx, f)
+        } catch (_: Exception) { }
+    }
+
+    private fun finishIfIdle() {
+        if (!bleOn && !classicOn && scanning) { scanning = false; a.js("onScanState", "done", "") }
+    }
 
     private val scanCb = object : ScanCallback() {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
@@ -65,8 +117,9 @@ class BtHub(private val a: MainActivity) {
         }
 
         override fun onScanFailed(errorCode: Int) {
-            scanning = false
-            a.js("onScanState", "error", "A busca falhou (código $errorCode)")
+            // a central não faz busca BLE: segue só com a busca clássica
+            bleOn = false
+            if (!classicOn) { scanning = false; a.js("onScanState", "error", "A busca falhou (código $errorCode)") }
         }
     }
 
@@ -74,30 +127,26 @@ class BtHub(private val a: MainActivity) {
         val ad = adapter ?: return a.js("onScanState", "error", "Esta central não tem Bluetooth disponível")
         if (!ad.isEnabled) return a.js("onScanState", "error", "Ligue o Bluetooth da central")
         try {
-            ad.bondedDevices?.forEach { d ->
-                a.js("onDevice", JSONObject()
-                    .put("address", d.address).put("name", d.name ?: "")
-                    .put("type", if (d.type == BluetoothDevice.DEVICE_TYPE_LE) "ble" else "classic")
-                    .put("bonded", true).toString())
-            }
+            ad.bondedDevices?.forEach { d -> sendDev(d, if (d.type == BluetoothDevice.DEVICE_TYPE_LE) "ble" else "classic") }
         } catch (_: SecurityException) { }
         if (scanning) return
-        val sc = ad.bluetoothLeScanner ?: return a.js("onScanState", "done", "")
-        try {
-            scanning = true
-            a.js("onScanState", "scanning", "")
+        scanning = true
+        a.js("onScanState", "scanning", "")
+        try { if (ad.isDiscovering) ad.cancelDiscovery(); classicOn = ad.startDiscovery() } catch (_: Exception) { classicOn = false }
+        val sc = ad.bluetoothLeScanner
+        if (sc != null) try {
+            bleOn = true
             sc.startScan(null, ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), scanCb)
-            main.postDelayed({ stopScan() }, 12000)
-        } catch (e: Exception) {
-            scanning = false
-            a.js("onScanState", "error", e.message ?: "Sem permissão de Bluetooth")
-        }
+        } catch (_: Exception) { bleOn = false }
+        if (!classicOn && !bleOn) { scanning = false; return a.js("onScanState", "error", "Não consegui buscar (permissão de Bluetooth?)") }
+        main.postDelayed({ stopScan() }, 15000)
     }
 
     fun stopScan() {
         if (!scanning) return
-        scanning = false
+        scanning = false; bleOn = false; classicOn = false
         try { adapter?.bluetoothLeScanner?.stopScan(scanCb) } catch (_: Exception) { }
+        try { adapter?.cancelDiscovery() } catch (_: Exception) { }
         a.js("onScanState", "done", "")
     }
 
@@ -117,12 +166,13 @@ class BtHub(private val a: MainActivity) {
     fun ledWrite(hex: String) = led.write(hex)
     fun ledClose() = led.close()
 
-    fun closeAll() { stopScan(); obd.close(); led.close() }
+    fun closeAll() { stopScan(); obd.close(); led.close(); try { a.unregisterReceiver(rx) } catch (_: Exception) { } }
 }
 
 /** Conversa com o adaptador ELM327, por BLE ou por Bluetooth clássico (SPP). */
 @SuppressLint("MissingPermission")
 class ElmLink(private val a: MainActivity) {
+    companion object { @Volatile var pairingTarget: String? = null }
     private var gatt: BluetoothGatt? = null
     private var wChar: BluetoothGattCharacteristic? = null
     private var sock: BluetoothSocket? = null
@@ -147,9 +197,21 @@ class ElmLink(private val a: MainActivity) {
             var connected = false
             try {
                 try { ad.cancelDiscovery() } catch (_: Exception) { }
-                val s = dev.createRfcommSocketToServiceRecord(SPP)
-                sock = s
-                s.connect()
+                pairingTarget = dev.address
+                val bonded = try { dev.bondState == BluetoothDevice.BOND_BONDED } catch (_: Exception) { false }
+                // tenta do jeito mais simples primeiro; sem parear não pede senha
+                val tries = mutableListOf<() -> BluetoothSocket>()
+                if (!bonded) tries.add { dev.createInsecureRfcommSocketToServiceRecord(SPP) }
+                tries.add { dev.createRfcommSocketToServiceRecord(SPP) }
+                tries.add { dev.javaClass.getMethod("createRfcommSocket", Int::class.javaPrimitiveType).invoke(dev, 1) as BluetoothSocket }
+                var s: BluetoothSocket? = null
+                var last: Exception? = null
+                for (t in tries) {
+                    if (userClosed) break
+                    try { val x = t(); sock = x; x.connect(); s = x; break }
+                    catch (e: Exception) { last = e; try { sock?.close() } catch (_: Exception) { }; sock = null }
+                }
+                if (s == null) throw last ?: Exception("falha")
                 out = s.outputStream
                 open = true
                 connected = true
