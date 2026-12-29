@@ -478,6 +478,7 @@ const OBD = {
   reset() { if (this.cur) { clearTimeout(this.cur.timer); this.cur.res(''); this.cur = null; } this.q.forEach(j => j.res('')); this.q = []; this.fails = 0; }
 };
 window.onObdData = t => OBD.finish(t || ' ');
+window.onObdLog = t => log('·', t);
 
 let retryTimer = null, retryCount = 0;
 window.onObdState = (s, m) => {

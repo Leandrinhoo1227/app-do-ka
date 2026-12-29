@@ -192,6 +192,24 @@ class ElmLink(private val a: MainActivity) {
         if (mode == "classic") connectClassic(ad, dev) else connectBle(dev)
     }
 
+    /** Manda ATZ e espera o ELM327 responder; confirma que a conexão está de pé de verdade. */
+    private fun probe(x: BluetoothSocket): Boolean {
+        return try {
+            val o = x.outputStream; val inp = x.inputStream
+            Thread.sleep(300)
+            while (inp.available() > 0) inp.read(ByteArray(inp.available()))
+            o.write("ATZ\r".toByteArray()); o.flush()
+            val sb = StringBuilder(); val t0 = System.currentTimeMillis()
+            while (System.currentTimeMillis() - t0 < 4000) {
+                val n = inp.available()
+                if (n > 0) { val b = ByteArray(n); inp.read(b); sb.append(String(b, Charsets.ISO_8859_1)); if (sb.contains(">")) break }
+                else Thread.sleep(40)
+            }
+            a.js("onObdLog", "resposta: " + sb.toString().replace("\r", " ").replace("\n", " ").trim().ifEmpty { "(nada)" })
+            sb.contains(">") || sb.contains("ELM", true)
+        } catch (e: Exception) { a.js("onObdLog", "erro no teste: ${e.message}"); false }
+    }
+
     private fun connectClassic(ad: BluetoothAdapter, dev: BluetoothDevice) {
         Thread {
             var connected = false
@@ -199,19 +217,30 @@ class ElmLink(private val a: MainActivity) {
                 try { ad.cancelDiscovery() } catch (_: Exception) { }
                 pairingTarget = dev.address
                 val bonded = try { dev.bondState == BluetoothDevice.BOND_BONDED } catch (_: Exception) { false }
-                // tenta do jeito mais simples primeiro; sem parear não pede senha
-                val tries = mutableListOf<() -> BluetoothSocket>()
-                if (!bonded) tries.add { dev.createInsecureRfcommSocketToServiceRecord(SPP) }
-                tries.add { dev.createRfcommSocketToServiceRecord(SPP) }
-                tries.add { dev.javaClass.getMethod("createRfcommSocket", Int::class.javaPrimitiveType).invoke(dev, 1) as BluetoothSocket }
+                a.js("onObdLog", if (bonded) "adaptador já pareado" else "adaptador não pareado: vou parear com 1234")
+                val tries = listOf<Pair<String, () -> BluetoothSocket>>(
+                    "seguro (pareado)" to { dev.createRfcommSocketToServiceRecord(SPP) },
+                    "canal 1" to { dev.javaClass.getMethod("createRfcommSocket", Int::class.javaPrimitiveType).invoke(dev, 1) as BluetoothSocket },
+                    "sem parear" to { dev.createInsecureRfcommSocketToServiceRecord(SPP) }
+                )
                 var s: BluetoothSocket? = null
-                var last: Exception? = null
-                for (t in tries) {
+                for ((nome, t) in tries) {
                     if (userClosed) break
-                    try { val x = t(); sock = x; x.connect(); s = x; break }
-                    catch (e: Exception) { last = e; try { sock?.close() } catch (_: Exception) { }; sock = null }
+                    a.js("onObdLog", "tentando $nome…")
+                    try {
+                        val x = t(); sock = x; x.connect()
+                        if (probe(x)) { s = x; a.js("onObdLog", "funcionou: $nome"); break }
+                        a.js("onObdLog", "$nome abriu mas o adaptador não respondeu")
+                        try { x.close() } catch (_: Exception) { }
+                    } catch (e: Exception) {
+                        a.js("onObdLog", "$nome falhou: ${e.message ?: "erro"}")
+                        try { sock?.close() } catch (_: Exception) { }
+                    }
+                    sock = null
+                    Thread.sleep(600)
                 }
-                if (s == null) throw last ?: Exception("falha")
+                if (s == null) throw Exception("o adaptador não respondeu em nenhum modo")
+                sock = s
                 out = s.outputStream
                 open = true
                 connected = true
@@ -225,6 +254,7 @@ class ElmLink(private val a: MainActivity) {
                 }
             } catch (e: Exception) {
                 if (!userClosed && !connected) a.js("onObdState", "error", "Não conectou: ${e.message ?: "falha"}")
+                else if (!userClosed) a.js("onObdLog", "conexão caiu: ${e.message}")
             } finally {
                 open = false
                 try { sock?.close() } catch (_: Exception) { }
