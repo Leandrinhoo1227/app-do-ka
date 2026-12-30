@@ -23,6 +23,7 @@ class MainActivity : Activity() {
 
     lateinit var web: WebView
     lateinit var bt: BtHub
+    lateinit var usb: UsbElm
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,6 +43,7 @@ class MainActivity : Activity() {
         web.webChromeClient = WebChromeClient()
 
         bt = BtHub(this)
+        usb = UsbElm(this)
         web.addJavascriptInterface(Bridge(this), "Android")
         web.loadUrl("file:///android_asset/www/index.html")
     }
@@ -96,6 +98,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         bt.closeAll()
+        usb.destroy()
         web.destroy()
         super.onDestroy()
     }
@@ -109,9 +112,12 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun scan() { a.bt.scan() }
     @JavascriptInterface fun stopScan() { a.bt.stopScan() }
 
-    @JavascriptInterface fun obdConnect(address: String, mode: String) { a.bt.obdConnect(address, mode) }
-    @JavascriptInterface fun obdDisconnect() { a.bt.obdClose() }
-    @JavascriptInterface fun obdSend(cmd: String) { a.bt.obdSend(cmd) }
+    @JavascriptInterface fun obdConnect(address: String, mode: String) {
+        if (mode == "usb") { a.bt.obdClose(); a.usb.connect() } else { a.usb.close(); a.bt.obdConnect(address, mode) }
+    }
+    @JavascriptInterface fun obdDisconnect() { a.bt.obdClose(); a.usb.close() }
+    @JavascriptInterface fun obdSend(cmd: String) { if (a.usb.active) a.usb.send(cmd) else a.bt.obdSend(cmd) }
+    @JavascriptInterface fun usbInfo(): String = a.usb.describe()
 
     @JavascriptInterface fun ledConnect(address: String) { a.bt.ledConnect(address) }
     @JavascriptInterface fun ledDisconnect() { a.bt.ledClose() }
